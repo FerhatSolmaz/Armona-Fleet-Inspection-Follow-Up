@@ -1,0 +1,1432 @@
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Armona Fleet — Filo Denetim ve SIRE Takip Sistemi</title>
+    <!-- PWA & Mobil Meta Etiketleri -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Armona Fleet">
+    <meta name="mobile-web-app-capable" content="yes">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        /* Özel ince kaydırma çubuğu (matris için) */
+        .custom-scroll::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        /* Sticky ilk sütun gölgesi */
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            z-index: 10;
+            box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.12);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Üst Kurumsal Lacivert Başlık (Navbar) -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Logo ve Başlık -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-md shrink-0">
+                <!-- Sağ Kontroller: Referans Tarihi, PWA, Yeni Gemi, CSV İçe/Dışa Aktar, Bulut Durumu -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Referans Tarihi Seçici -->
+                    <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
+                        <label for="refDateInput" class="text-slate-300 hidden sm:inline">Referans:</label>
+                        <input type="date" id="refDateInput" value="2026-12-17"
+                            class="bg-transparent text-white font-medium focus:outline-none text-xs cursor-pointer" />
+                    </div>
+
+                    <!-- Yeni Gemi Ekle -->
+                    <button id="addVesselBtn"
+                        class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition shadow-sm">
+                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                        <span>Yeni Gemi Ekle</span>
+                    </button>
+
+                    <!-- Telefona Yükle / PWA -->
+                    <button id="pwaInstallBtn"
+                        class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition shadow-sm">
+                        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                        <span>Telefona Yükle / PWA</span>
+                    </button>
+
+                    <!-- CSV İçe Aktar -->
+                    <label class="cursor-pointer flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white px-3 py-1.5 rounded-xl text-xs font-medium transition shadow-sm">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                        <span>CSV İçe Aktar</span>
+                        <input type="file" id="csvImportInput" accept=".csv,text/csv" class="hidden" />
+                    </label>
+
+                    <!-- CSV Dışa Aktar -->
+                    <button id="csvExportBtn"
+                        class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white px-3 py-1.5 rounded-xl text-xs font-medium transition shadow-sm">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>CSV Dışa Aktar</span>
+                    </button>
+
+                    <!-- Bulut Senkron Durumu (Masaüstü) -->
+                    <div id="cloudStatusDesktop" class="hidden md:flex items-center gap-1.5 text-xs bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl text-slate-300">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="statusDotDesktop"></span>
+                        <span id="statusTextDesktop">Senkronize ediliyor...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sekmeler (Masaüstü + Mobil Kaydırılabilir) -->
+            <nav class="flex gap-1 overflow-x-auto pb-2 pt-1 custom-scroll -mx-1 px-1" id="tabNav">
+                <button data-tab="matrix" class="tab-btn active flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-sky-600 text-white shadow">
+                    <i data-lucide="table-2" class="w-4 h-4"></i>
+                    <span>Genel Bakış (Matris)</span>
+                </button>
+                <button data-tab="sire3" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <span>Son 3 SIRE Takibi</span>
+                </button>
+                <button data-tab="cards" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="ship" class="w-4 h-4"></i>
+                    <span>Gemi Detay / Mobil Kartlar</span>
+                </button>
+                <button data-tab="actions" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                    <span>Yaklaşan &amp; Gecikmiş</span>
+                    <span id="actionTabBadge" class="ml-1 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Ana İçerik -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+        <!-- 1. Üst KPI Özet Kartları -->
+        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4" id="kpiSection">
+            <!-- Toplam Gemi -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500">Toplam Gemi</p>
+                    <p id="kpiTotalVessels" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">10</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Aktif filo</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                    <i data-lucide="ship" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- Gecikmiş Denetimler -->
+            <button onclick="setFilterAndFocus('overdue')" class="text-left bg-white rounded-2xl p-4 shadow-sm border border-rose-200 hover:border-rose-400 transition flex items-center justify-between group">
+                <div>
+                    <p class="text-xs font-medium text-rose-600">Gecikmiş</p>
+                    <p id="kpiOverdue" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1">0</p>
+                    <p class="text-[11px] text-rose-400 mt-0.5">Acil aksiyon</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center group-hover:scale-105 transition">
+                    <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+                </div>
+            </button>
+
+            <!-- Yaklaşan (60 Gün) -->
+            <button onclick="setFilterAndFocus('upcoming')" class="text-left bg-white rounded-2xl p-4 shadow-sm border border-amber-200 hover:border-amber-400 transition flex items-center justify-between group">
+                <div>
+                    <p class="text-xs font-medium text-amber-600">Yaklaşan (60 Gün)</p>
+                    <p id="kpiUpcoming" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</p>
+                    <p class="text-[11px] text-amber-500 mt-0.5">Planlama gerekli</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-105 transition">
+                    <i data-lucide="clock" class="w-5 h-5"></i>
+                </div>
+            </button>
+
+            <!-- Geçerli / Planlı -->
+            <button onclick="setFilterAndFocus('valid')" class="text-left bg-white rounded-2xl p-4 shadow-sm border border-emerald-200 hover:border-emerald-400 transition flex items-center justify-between group">
+                <div>
+                    <p class="text-xs font-medium text-emerald-600">Geçerli / Planlı</p>
+                    <p id="kpiValid" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0</p>
+                    <p class="text-[11px] text-emerald-500 mt-0.5">&gt; 60 gün</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                </div>
+            </button>
+
+            <!-- Veri Eksik / Girilmemiş -->
+            <button onclick="setFilterAndFocus('missing')" class="col-span-2 sm:col-span-1 text-left bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-slate-400 transition flex items-center justify-between group">
+                <div>
+                    <p class="text-xs font-medium text-slate-600">Veri Eksik</p>
+                    <p id="kpiMissing" class="text-2xl sm:text-3xl font-extrabold text-slate-600 mt-1">0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Tarih girilmemiş</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center group-hover:scale-105 transition">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                </div>
+            </button>
+        </section>
+
+        <!-- Arama ve Filtre Çubuğu -->
+        <section class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative flex-1 max-w-md">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="searchInput" placeholder="Gemi adı veya SIRE şirketi ara (örn: Alexandria, Equinor, Shell)..."
+                    class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition bg-slate-50" />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5" id="filterButtons">
+                <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition">Tümü</button>
+                <button data-filter="overdue" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-rose-700 hover:bg-rose-100 transition">Gecikmiş</button>
+                <button data-filter="upcoming" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-amber-700 hover:bg-amber-100 transition">Yaklaşan (60G)</button>
+                <button data-filter="missing" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Veri Eksik</button>
+            </div>
+        </section>
+
+        <!-- İçerik Alanı: 4 Sekme -->
+        <section id="tabContent">
+            <!-- 1) Genel Bakış (Matris) -->
+            <div id="view-matrix" class="tab-view bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-800">Filo Denetim Matrisi (10 Gemi)</h2>
+                        <p class="text-[11px] text-slate-500">Düzenlemek için herhangi bir gemi adına veya hücreye tıklayın. Mobilde kaydırmak için tabloyu sağa-sola çekebilirsiniz.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] font-medium">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-100 text-rose-800"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Gecikmiş</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-100 text-orange-800"><span class="w-2 h-2 rounded-full bg-orange-500"></span>&le; 30 Gün</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-yellow-100 text-yellow-800"><span class="w-2 h-2 rounded-full bg-yellow-500"></span>&le; 90 Gün</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Geçerli</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600"><span class="w-2 h-2 rounded-full bg-slate-400"></span>N/A / Veri Yok</span>
+                    </div>
+                </div>
+                <div class="overflow-x-auto custom-scroll">
+                    <table class="w-full text-xs text-left border-collapse min-w-[1350px]" id="matrixTable">
+                        <!-- JS tarafından doldurulur -->
+                    </table>
+                </div>
+            </div>
+
+            <!-- 2) Son 3 SIRE Takibi -->
+            <div id="view-sire3" class="tab-view hidden space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/70">
+                        <h2 class="text-sm font-bold text-slate-800">Son 3 SIRE Denetimi ve Şirket Geçmişi</h2>
+                        <p class="text-[11px] text-slate-500">Her geminin en son, bir önceki ve 3. SIRE denetimlerini yapan şirketler ile Equinor ve CIRCLE K geçerlilik tarihleri.</p>
+                    </div>
+                    <!-- Masaüstü Tablo -->
+                    <div class="hidden md:block overflow-x-auto custom-scroll">
+                        <table class="w-full text-xs text-left border-collapse" id="sire3Table">
+                            <!-- JS tarafından doldurulur -->
+                        </table>
+                    </div>
+                    <!-- Mobil Kartlar -->
+                    <div class="md:hidden p-3 space-y-3" id="sire3MobileCards">
+                        <!-- JS tarafından doldurulur -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3) Gemi Detay / Mobil Kartlar -->
+            <div id="view-cards" class="tab-view hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <!-- JS tarafından doldurulur -->
+            </div>
+
+            <!-- 4) Yaklaşan & Gecikmiş Aksiyon Ekranı -->
+            <div id="view-actions" class="tab-view hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-800">Gecikmiş ve Yaklaşan (90 Gün) Denetimler</h2>
+                        <p class="text-[11px] text-slate-500">Tarih sırasına göre en acil denetim aksiyonları. Düzenlemek için satıra tıklayın.</p>
+                    </div>
+                    <span id="actionsCountText" class="text-xs font-semibold text-slate-600 bg-slate-200 px-2.5 py-1 rounded-full">0 Kayıt</span>
+                </div>
+                <div class="divide-y divide-slate-100" id="actionsList">
+                    <!-- JS tarafından doldurulur -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-20 md:pb-4 text-center text-[11px] text-slate-400">
+        Armona Fleet Denetim ve SIRE Takip Sistemi (PWA) &bull; Veriler bulut veritabanında otomatik olarak senkronize edilir.
+    </footer>
+
+    <!-- Mobil Alt Gezinti Çubuğu (Bottom Navigation Bar) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-slate-900/95 backdrop-blur border-t border-slate-700 px-2 py-1.5 flex items-center justify-around shadow-2xl">
+        <button data-tab="matrix" class="tab-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-medium text-sky-400">
+            <i data-lucide="table-2" class="w-5 h-5"></i>
+            <span>Matris</span>
+        </button>
+        <button data-tab="cards" class="tab-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-medium text-slate-400">
+            <i data-lucide="ship" class="w-5 h-5"></i>
+            <span>Kartlar</span>
+        </button>
+        <button data-tab="sire3" class="tab-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-medium text-slate-400">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+            <span>Son 3 SIRE</span>
+        </button>
+        <button data-tab="actions" class="tab-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-medium text-slate-400 relative">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            <span>Aksiyonlar</span>
+            <span id="actionTabBadgeMobile" class="absolute -top-0.5 right-1 bg-rose-500 text-white text-[9px] font-bold px-1 rounded-full">0</span>
+        </button>
+    </nav>
+
+    <!-- PWA Kurulum Rehberi Modalı -->
+    <div id="pwaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center">
+                        <i data-lucide="smartphone" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold">Telefona Yükle (PWA)</h3>
+                        <p class="text-[11px] text-slate-300">Uygulama gibi ana ekrana ekleyin</p>
+                    </div>
+                </div>
+                <button id="closePwaModalBtn" class="p-1.5 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-sm text-slate-700">
+                <div id="nativeInstallWrap" class="hidden">
+                    <button id="nativeInstallBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Uygulamayı Şimdi Yükle</span>
+                    </button>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-1.5">
+                    <p class="font-bold text-slate-900 flex items-center gap-1.5 text-xs uppercase tracking-wider">
+                        <i data-lucide="apple" class="w-4 h-4 text-slate-700"></i> iOS (iPhone / Safari)
+                    </p>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Alt menüdeki <strong>Paylaş</strong> simgesine dokunun, ardından listeden <strong>"Ana Ekrana Ekle"</strong> seçeneğini seçin ve sağ üstteki <strong>Ekle</strong> butonuna basın.
+                    </p>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-1.5">
+                    <p class="font-bold text-slate-900 flex items-center gap-1.5 text-xs uppercase tracking-wider">
+                        <i data-lucide="chrome" class="w-4 h-4 text-sky-600"></i> Android (Chrome)
+                    </p>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Sağ üstteki <strong>Menü (⋮)</strong> simgesine dokunun, ardından <strong>"Uygulamayı Yükle"</strong> veya <strong>"Ana Ekrana Ekle"</strong> seçeneğini seçin.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gemi Silme Onay Modalı -->
+    <div id="deleteConfirmModal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden border border-rose-200">
+            <div class="p-5 text-center space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="trash-2" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-900">Gemiyi Silmek İstediğinize Emin Misiniz?</h3>
+                <p class="text-xs text-slate-600">
+                    <strong id="deleteVesselNameText" class="text-slate-900"></strong> adlı gemi ve tüm denetim kayıtları kalıcı olarak silinecektir.
+                </p>
+                <div class="flex items-center justify-center gap-2 pt-2">
+                    <button id="cancelDeleteBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Vazgeç</button>
+                    <button id="confirmDeleteBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 transition shadow-sm">Evet, Sil</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Düzenleme Modalı -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
+        <div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-200">
+            <!-- Modal Başlık -->
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-sky-600 flex items-center justify-center">
+                        <i data-lucide="edit-3" class="w-4 h-4 text-white"></i>
+                    </div>
+                    <div>
+                        <h3 id="modalVesselTitle" class="text-base font-bold leading-tight">Gemi Düzenle</h3>
+                        <p class="text-[11px] text-slate-300">Denetim tarihlerini GG.AA.YYYY formatında veya "N/A" olarak girebilirsiniz.</p>
+                    </div>
+                </div>
+                <button id="closeModalBtn" class="p-2 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form İçeriği -->
+            <form id="editForm" class="overflow-y-auto p-5 space-y-6 custom-scroll flex-1">
+                <!-- Gemi Adı (Yeni gemi ekleme ve düzenleme için) -->
+                <div>
+                    <label for="editVesselName" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Gemi Adı</label>
+                    <input type="text" id="editVesselName" required placeholder="Örn: Athens"
+                        class="w-full sm:max-w-sm rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 bg-slate-50" />
+                </div>
+
+                <!-- Ana Denetim Tarihleri -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
+                        <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-sky-600"></i>
+                        Ana Denetim Tarihleri &amp; SIRE Bilgileri
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="modalMainFields">
+                        <!-- JS ile doldurulur -->
+                    </div>
+                </div>
+
+                <!-- Son 3 SIRE Tablosu Alanları -->
+                <div class="pt-4 border-t border-slate-100">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-sky-600"></i>
+                        Son 3 SIRE Geçmişi &amp; Özel Tarihler
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="modalSire3Fields">
+                        <!-- JS ile doldurulur -->
+                    </div>
+                </div>
+
+                <!-- Notlar -->
+                <div class="pt-4 border-t border-slate-100">
+                    <label for="editNotes" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Operasyon / Denetim Notları</label>
+                    <textarea id="editNotes" rows="3" placeholder="Bu gemi için özel notlar, açık gözlemler veya planlama detayları..."
+                        class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 bg-slate-50"></textarea>
+                </div>
+            </form>
+
+            <!-- Modal Alt Butonlar -->
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                <button type="button" id="deleteVesselBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition flex items-center gap-1.5">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span>Gemiyi Sil</span>
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="cancelModalBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition">
+                        İptal
+                    </button>
+                    <button type="submit" form="editForm" id="saveModalBtn" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-sky-600 hover:bg-sky-500 shadow-sm transition flex items-center gap-1.5">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Kaydet</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bildirim (Toast) Kutusu -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Firebase SDK ve Uygulama Mantığı -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ============================================================
+        // 0. DİNAMİK PWA MANIFEST & SERVICE WORKER KAYDI
+        // ============================================================
+        let deferredInstallPrompt = null;
+        (function setupPWA() {
+            const manifest = {
+                name: 'Armona Fleet — Filo Denetim ve SIRE Takip',
+                short_name: 'Armona Fleet',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#0f172a',
+                theme_color: '#0f172a',
+                icons: [
+                    {
+                        src: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f172a"/><circle cx="96" cy="96" r="56" fill="#0284c7"/><text x="96" y="114" font-family="Arial,sans-serif" font-size="60" font-weight="bold" fill="#fff" text-anchor="middle">AF</text></svg>'),
+                        sizes: '192x192',
+                        type: 'image/svg+xml'
+                    }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const manifestURL = URL.createObjectURL(manifestBlob);
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = manifestURL;
+            document.head.appendChild(link);
+
+            if ('serviceWorker' in navigator) {
+                const swCode = `
+                    self.addEventListener('install', (e) => self.skipWaiting());
+                    self.addEventListener('activate', (e) => self.clients.claim());
+                    self.addEventListener('fetch', (e) => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                const swURL = URL.createObjectURL(swBlob);
+                navigator.serviceWorker.register(swURL).catch(() => {});
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                document.getElementById('nativeInstallWrap')?.classList.remove('hidden');
+            });
+        })();
+
+        // ============================================================
+        // 1. SABİTLER VE VARSAYILAN FİLO VERİSİ (EXACT)
+        // ============================================================
+        const AUDIT_COLUMNS = [
+            { key: 'sire', label: 'SIRE', short: 'SIRE', type: 'date' },
+            { key: 'lastDone', label: 'Last Done', short: 'Last Done', type: 'text' },
+            { key: 'nextProposal', label: 'Next Proposal', short: 'Next Prop.', type: 'text' },
+            { key: 'cdi', label: 'CDI', short: 'CDI', type: 'date' },
+            { key: 'navAudit', label: 'Nav Audit', short: 'Nav', type: 'date' },
+            { key: 'mooringAudit', label: 'Mooring Audit', short: 'Mooring', type: 'date' },
+            { key: 'cargoAudit', label: 'Cargo Audit', short: 'Cargo', type: 'date' },
+            { key: 'sireBasedMarine', label: 'SIRE Based Marine Insp', short: 'SB Marine', type: 'date' },
+            { key: 'sireBasedTech', label: 'SIRE Based Technical', short: 'SB Tech', type: 'date' },
+            { key: 'techEngAudit', label: 'Technical Eng. Audit', short: 'Tech Eng.', type: 'date' },
+            { key: 'psc', label: 'PSC (Paris MoU)', short: 'PSC', type: 'date' },
+            { key: 'uscg', label: 'USCG', short: 'USCG', type: 'date' },
+            { key: 'fsc', label: 'FSC', short: 'FSC', type: 'date' },
+            { key: 'internalAudit', label: 'Internal Audit', short: 'Internal', type: 'date' },
+            { key: 'extIsmAudit', label: 'Ext. ISM Audit', short: 'Ext. ISM', type: 'date' }
+        ];
+
+        const SIRE3_FIELDS = [
+            { key: 'sireLast', label: 'Last (Son)', type: 'text' },
+            { key: 'sireLast2nd', label: 'Last 2nd', type: 'text' },
+            { key: 'sireLast3rd', label: 'Last 3rd', type: 'text' },
+            { key: 'lastEquinor', label: 'Last Equinor', type: 'date' },
+            { key: 'twoYearsValidity', label: '2 Years Validity', type: 'date' },
+            { key: 'circleK', label: 'CIRCLE K', type: 'date' }
+        ];
+
+        const INITIAL_VESSELS = [
+            {
+                id: 'alexandria', name: 'Alexandria',
+                sire: '12.03.2027', lastDone: 'Maxcom', nextProposal: 'Shell', cdi: 'N/A',
+                navAudit: '11.07.2027', mooringAudit: '11.07.2027', cargoAudit: '13.07.2027',
+                sireBasedMarine: '13.07.2027', sireBasedTech: '14.04.2027', techEngAudit: '',
+                psc: '', uscg: '12.05.2027', fsc: '12.05.2027', internalAudit: '13.04.2027', extIsmAudit: '',
+                sireLast: 'Maxcom', sireLast2nd: 'Shell', sireLast3rd: 'Vivo',
+                lastEquinor: 'N/A', twoYearsValidity: 'N/A', circleK: 'N/A', notes: ''
+            },
+            {
+                id: 'alicante', name: 'Alicante',
+                sire: '10.02.2027', lastDone: 'Repsol', nextProposal: 'Equinor', cdi: '27.07.2027',
+                navAudit: '07.12.2026', mooringAudit: '07.12.2026', cargoAudit: '07.12.2026',
+                sireBasedMarine: '07.12.2026', sireBasedTech: '25.06.2027', techEngAudit: '26.06.2027',
+                psc: '22.11.2027', uscg: 'N/A', fsc: '17.10.2027', internalAudit: '26.06.2027', extIsmAudit: '',
+                sireLast: 'Equinor', sireLast2nd: 'Repsol', sireLast3rd: 'KMG',
+                lastEquinor: '17.08.2026', twoYearsValidity: '17.08.2027', circleK: '', notes: ''
+            },
+            {
+                id: 'almeria', name: 'Almeria',
+                sire: '11.03.2027', lastDone: 'Q8', nextProposal: 'Equinor', cdi: '30.07.2027',
+                navAudit: '23.01.2027', mooringAudit: '23.01.2027', cargoAudit: '23.01.2027',
+                sireBasedMarine: '23.01.2027', sireBasedTech: '26.06.2027', techEngAudit: '15.02.2027',
+                psc: '18.09.2027', uscg: 'N/A', fsc: '06.06.2025', internalAudit: '30.09.2027', extIsmAudit: '',
+                sireLast: 'Q8', sireLast2nd: 'Maxcom', sireLast3rd: 'Equinor',
+                lastEquinor: '06.11.2025', twoYearsValidity: 'N/A', circleK: '', notes: ''
+            },
+            {
+                id: 'amsterdam', name: 'Amsterdam',
+                sire: '25.02.2027', lastDone: 'Maxcom Chemical', nextProposal: 'Shell', cdi: 'N/A',
+                navAudit: '25.05.2027', mooringAudit: '25.05.2027', cargoAudit: '25.05.2027',
+                sireBasedMarine: '25.05.2027', sireBasedTech: '15.04.2027', techEngAudit: '31.12.2026',
+                psc: '06.02.2027', uscg: 'N/A', fsc: '25.05.2027', internalAudit: '08.04.2027', extIsmAudit: '',
+                sireLast: 'Maxcom Chemical', sireLast2nd: 'Shell Chemical', sireLast3rd: 'Petrovietnam',
+                lastEquinor: 'N/A', twoYearsValidity: 'N/A', circleK: 'N/A', notes: ''
+            },
+            {
+                id: 'antao', name: 'Antao',
+                sire: '10.12.2025', lastDone: 'IPLOM', nextProposal: '', cdi: 'N/A',
+                navAudit: '11.10.2027', mooringAudit: '11.10.2027', cargoAudit: '11.10.2027',
+                sireBasedMarine: '11.10.2027', sireBasedTech: '13.06.2027', techEngAudit: '14.06.2027',
+                psc: '21.10.2026', uscg: 'N/A', fsc: '15.09.2026', internalAudit: '09.10.2027', extIsmAudit: '',
+                sireLast: 'IPLOM', sireLast2nd: 'NA', sireLast3rd: 'NA',
+                lastEquinor: 'N/A', twoYearsValidity: 'N/A', circleK: '', notes: ''
+            },
+            {
+                id: 'antibes', name: 'Antibes',
+                sire: '17.04.2027', lastDone: 'Alma', nextProposal: 'Equinor', cdi: '17.03.2027',
+                navAudit: '25.06.2027', mooringAudit: '28.06.2027', cargoAudit: '28.06.2027',
+                sireBasedMarine: '28.06.2027', sireBasedTech: '05.12.2026', techEngAudit: '05.12.2026',
+                psc: '25.05.2027', uscg: 'N/A', fsc: '12.05.2027', internalAudit: '27.03.2027', extIsmAudit: '',
+                sireLast: 'Alma', sireLast2nd: 'Equinor', sireLast3rd: 'BASF',
+                lastEquinor: '01.07.2026', twoYearsValidity: 'N/A', circleK: '', notes: ''
+            },
+            {
+                id: 'araceli', name: 'Araceli',
+                sire: '14.06.2027', lastDone: 'Maxcom', nextProposal: '', cdi: '30.06.2027',
+                navAudit: '25.10.2027', mooringAudit: '25.10.2027', cargoAudit: '23.10.2027',
+                sireBasedMarine: '25.10.2027', sireBasedTech: '22.03.2027', techEngAudit: '22.03.2027',
+                psc: '14.12.2026', uscg: 'N/A', fsc: '26.11.2027', internalAudit: '22.12.2026', extIsmAudit: '',
+                sireLast: 'IPLOM', sireLast2nd: 'Maxcom', sireLast3rd: 'Equinor',
+                lastEquinor: '12.06.2026', twoYearsValidity: 'N/A', circleK: '17.10.2026', notes: ''
+            },
+            {
+                id: 'arki', name: 'Arki',
+                sire: '17.03.2027', lastDone: 'Iplom', nextProposal: '', cdi: '10.02.2027',
+                navAudit: '23.03.2027', mooringAudit: '24.03.2027', cargoAudit: '24.03.2027',
+                sireBasedMarine: '15.01.2027', sireBasedTech: '10.05.2027', techEngAudit: '10.05.2027',
+                psc: '01.07.2027', uscg: 'N/A', fsc: '11.06.2027', internalAudit: '14.02.2027', extIsmAudit: '',
+                sireLast: 'Iplom', sireLast2nd: 'Equinor', sireLast3rd: 'Maxcom',
+                lastEquinor: '16.04.2026', twoYearsValidity: 'N/A', circleK: '', notes: ''
+            },
+            {
+                id: 'artemida', name: 'Artemida',
+                sire: '10.02.2027', lastDone: 'Adnoc', nextProposal: 'Adnoc', cdi: 'N/A',
+                navAudit: '15.03.2027', mooringAudit: '31.12.2026', cargoAudit: '31.12.2026',
+                sireBasedMarine: '11.01.2027', sireBasedTech: '15.05.2027', techEngAudit: '22.07.2027',
+                psc: '', uscg: 'N/A', fsc: '04.05.2027', internalAudit: '12.03.2027', extIsmAudit: '',
+                sireLast: 'Adnoc', sireLast2nd: 'Adnoc', sireLast3rd: 'KMG',
+                lastEquinor: 'N/A', twoYearsValidity: 'N/A', circleK: 'N/A', notes: ''
+            },
+            {
+                id: 'augusta', name: 'Augusta',
+                sire: '03.06.2027', lastDone: 'VIVA Aust', nextProposal: '', cdi: '11.05.2027',
+                navAudit: '14.05.2027', mooringAudit: '14.05.2027', cargoAudit: '14.05.2027',
+                sireBasedMarine: '14.05.2027', sireBasedTech: '04.12.2027', techEngAudit: '06.12.2027',
+                psc: '15.10.2027', uscg: 'N/A', fsc: '07.07.2027', internalAudit: '01.04.2027', extIsmAudit: '',
+                sireLast: 'VIVA Aust', sireLast2nd: 'Q8', sireLast3rd: 'Equinor',
+                lastEquinor: '16.05.2026', twoYearsValidity: '16.05.2027', circleK: '', notes: ''
+            }
+        ];
+
+        // ============================================================
+        // 2. UYGULAMA DURUMU (STATE)
+        // ============================================================
+        let vessels = structuredClone(INITIAL_VESSELS);
+        let currentTab = 'matrix';
+        let currentFilter = 'all';
+        let searchQuery = '';
+        let refDate = new Date(2026, 11, 17); // 17.12.2026
+        let editingVesselId = null;
+
+        // Firebase referansları
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'armona-fleet-tracker';
+        let useFirebase = false;
+
+        // ============================================================
+        // 3. YARDIMCI TARİH VE DURUM FONKSİYONLARI
+        // ============================================================
+        function cleanDateStr(val) {
+            if (val === null || val === undefined) return '';
+            const s = String(val).trim();
+            if (!s || s === '30.12.1900' || s === '31.12.1899' || s === '00.00.0000') return '';
+            return s;
+        }
+
+        function parseTurkishDate(str) {
+            const clean = cleanDateStr(str);
+            if (!clean) return null;
+            const upper = clean.toUpperCase();
+            if (upper === 'N/A' || upper === 'NA') return null;
+
+            const parts = clean.split(/[.\-/]/);
+            if (parts.length !== 3) return null;
+            const d = parseInt(parts[0], 10);
+            const m = parseInt(parts[1], 10) - 1;
+            let y = parseInt(parts[2], 10);
+            if (y < 100) y += 2000;
+            const dt = new Date(y, m, d);
+            if (isNaN(dt.getTime()) || dt.getFullYear() < 1990) return null;
+            return dt;
+        }
+
+        function daysBetween(targetDate, baseDate) {
+            const t = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+            const b = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+            return Math.round((t - b) / (1000 * 60 * 60 * 24));
+        }
+
+        function getDateStatus(val) {
+            const clean = cleanDateStr(val);
+            if (!clean) return { code: 'missing', label: 'Veri Yok', diff: null };
+            const upper = clean.toUpperCase();
+            if (upper === 'N/A' || upper === 'NA') return { code: 'na', label: 'N/A', diff: null };
+
+            const dt = parseTurkishDate(clean);
+            if (!dt) return { code: 'missing', label: clean, diff: null };
+
+            const diff = daysBetween(dt, refDate);
+            if (diff < 0) return { code: 'overdue', label: clean, diff };
+            if (diff <= 30) return { code: 'urgent30', label: clean, diff };
+            if (diff <= 90) return { code: 'upcoming', label: clean, diff };
+            return { code: 'valid', label: clean, diff };
+        }
+
+        function getCellBadgeClasses(code) {
+            switch (code) {
+                case 'overdue': return 'bg-rose-100 text-rose-800 border-rose-200 font-semibold';
+                case 'urgent30': return 'bg-orange-100 text-orange-800 border-orange-200 font-semibold';
+                case 'upcoming': return 'bg-yellow-100 text-yellow-800 border-yellow-200 font-semibold';
+                case 'valid': return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+                case 'na': return 'bg-slate-100 text-slate-400 border-slate-200';
+                default: return 'bg-slate-50 text-slate-400 border-dashed border-slate-300 italic';
+            }
+        }
+
+        function vesselMatchesFilter(v) {
+            // Arama filtresi
+            if (searchQuery) {
+                const q = searchQuery.toLowerCase();
+                const haystack = [
+                    v.name, v.lastDone, v.nextProposal,
+                    v.sireLast, v.sireLast2nd, v.sireLast3rd
+                ].join(' ').toLowerCase();
+                if (!haystack.includes(q)) return false;
+            }
+            // Durum filtresi
+            if (currentFilter === 'all') return true;
+            const dateCols = AUDIT_COLUMNS.filter(c => c.type === 'date');
+            if (currentFilter === 'upcoming') {
+                return dateCols.some(c => {
+                    const code = getDateStatus(v[c.key]).code;
+                    return code === 'urgent30' || code === 'upcoming';
+                });
+            }
+            return dateCols.some(c => getDateStatus(v[c.key]).code === currentFilter);
+        }
+
+        function getVesselSummary(v) {
+            let overdue = 0, upcoming = 0, valid = 0, missing = 0;
+            AUDIT_COLUMNS.filter(c => c.type === 'date').forEach(c => {
+                const st = getDateStatus(v[c.key]).code;
+                if (st === 'overdue') overdue++;
+                else if (st === 'urgent30' || st === 'upcoming') upcoming++;
+                else if (st === 'valid') valid++;
+                else if (st === 'missing') missing++;
+            });
+            return { overdue, upcoming, valid, missing };
+        }
+
+        // ============================================================
+        // 4. BİLDİRİM (TOAST) YARDIMCISI
+        // ============================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+            el.innerHTML = `<span>${message}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        function updateCloudStatus(text, colorClass) {
+            ['statusTextDesktop', 'statusTextMobile'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            });
+            ['statusDotDesktop', 'statusDotMobile'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.className = `w-2 h-2 rounded-full ${colorClass}`;
+            });
+        }
+
+        // ============================================================
+        // 5. FIREBASE ENTEGRASYONU (RULE 1, 2, 3 UYUMLU)
+        // ============================================================
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    updateCloudStatus('Yerel Mod', 'bg-sky-400');
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Önce kimlik doğrulama
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (!currentUser) {
+                    updateCloudStatus('Yerel Mod', 'bg-sky-400');
+                    return;
+                }
+
+                useFirebase = true;
+                updateCloudStatus('Bulut Bağlı', 'bg-emerald-400');
+
+                // Koleksiyon dinleyicisi (RULE 1: /artifacts/{appId}/public/data/vessels)
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'armona_vessels');
+                onSnapshot(colRef, (snapshot) => {
+                    if (snapshot.empty) {
+                        // İlk açılışta varsayılan 10 gemiyi Firestore'a yaz
+                        seedInitialVessels();
+                        return;
+                    }
+                    const loaded = [];
+                    snapshot.forEach(docSnap => {
+                        loaded.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    // Ada göre alfabetik sırala (JS belleğinde - RULE 2)
+                    loaded.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'tr'));
+                    vessels = loaded;
+                    renderAll();
+                }, (err) => {
+                    console.error('Firestore dinleme hatası:', err);
+                    updateCloudStatus('Bağlantı Hatası', 'bg-rose-500');
+                });
+            } catch (err) {
+                console.error('Firebase başlatma hatası:', err);
+                updateCloudStatus('Yerel Mod', 'bg-sky-400');
+            }
+        }
+
+        async function seedInitialVessels() {
+            if (!useFirebase || !currentUser) return;
+            try {
+                for (const v of INITIAL_VESSELS) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'armona_vessels', v.id), v);
+                }
+                showToast('10 gemilik Armona Fleet verisi buluta kaydedildi.', 'success');
+            } catch (err) {
+                console.error('İlk veri yazma hatası:', err);
+            }
+        }
+
+        async function saveVesselToCloud(vesselObj) {
+            if (!useFirebase || !currentUser) {
+                const idx = vessels.findIndex(v => v.id === vesselObj.id);
+                if (idx >= 0) vessels[idx] = vesselObj;
+                else vessels.push(vesselObj);
+                vessels.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'tr'));
+                renderAll();
+                return;
+            }
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'armona_vessels', vesselObj.id);
+            await setDoc(docRef, vesselObj, { merge: true });
+        }
+
+        async function deleteVesselFromCloud(vesselId) {
+            if (!useFirebase || !currentUser) {
+                vessels = vessels.filter(v => v.id !== vesselId);
+                renderAll();
+                return;
+            }
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'armona_vessels', vesselId);
+            await deleteDoc(docRef);
+        }
+
+        // ============================================================
+        // 6. EKRAN ÇİZİM (RENDER) FONKSİYONLARI
+        // ============================================================
+        function renderAll() {
+            renderKPIs();
+            renderMatrix();
+            renderSire3();
+            renderCards();
+            renderActions();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderKPIs() {
+            let overdue = 0, upcoming = 0, valid = 0, missing = 0;
+            vessels.forEach(v => {
+                const s = getVesselSummary(v);
+                overdue += s.overdue;
+                upcoming += s.upcoming;
+                valid += s.valid;
+                missing += s.missing;
+            });
+            document.getElementById('kpiTotalVessels').textContent = vessels.length;
+            document.getElementById('kpiOverdue').textContent = overdue;
+            document.getElementById('kpiUpcoming').textContent = upcoming;
+            document.getElementById('kpiValid').textContent = valid;
+            document.getElementById('kpiMissing').textContent = missing;
+            document.getElementById('actionTabBadge').textContent = overdue + upcoming;
+            const mobileBadge = document.getElementById('actionTabBadgeMobile');
+            if (mobileBadge) mobileBadge.textContent = overdue + upcoming;
+        }
+
+        function renderMatrix() {
+            const table = document.getElementById('matrixTable');
+            const filtered = vessels.filter(vesselMatchesFilter);
+
+            let html = `<thead class="bg-slate-900 text-white">
+                <tr>
+                    <th class="sticky-col bg-slate-900 px-4 py-3 text-left font-bold whitespace-nowrap min-w-[130px]">Gemi Adı</th>
+                    ${AUDIT_COLUMNS.map(c => `<th class="px-2.5 py-3 text-center font-semibold whitespace-nowrap border-l border-slate-700/60" title="${c.label}">${c.short}</th>`).join('')}
+                </tr>
+            </thead><tbody class="divide-y divide-slate-200">`;
+
+            if (filtered.length === 0) {
+                html += `<tr><td colspan="${AUDIT_COLUMNS.length + 1}" class="px-4 py-10 text-center text-slate-400">Filtreye uygun gemi bulunamadı.</td></tr>`;
+            } else {
+                filtered.forEach((v, idx) => {
+                    const rowBg = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70';
+                    const sum = getVesselSummary(v);
+                    html += `<tr class="${rowBg} hover:bg-sky-50/60 transition">
+                        <td class="sticky-col ${rowBg} px-3 py-2.5 font-bold text-slate-900 whitespace-nowrap">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="cursor-pointer hover:text-sky-700" onclick="window.openEditModal('${v.id}')">${v.name}</span>
+                                <div class="flex items-center gap-1.5">
+                                    ${sum.overdue > 0 ? `<span class="w-2 h-2 rounded-full bg-rose-500" title="${sum.overdue} gecikmiş"></span>` : ''}
+                                    ${sum.upcoming > 0 ? `<span class="w-2 h-2 rounded-full bg-orange-400" title="${sum.upcoming} yaklaşan"></span>` : ''}
+                                    <button onclick="window.openEditModal('${v.id}')" title="Düzenle" class="px-1.5 py-0.5 rounded-md bg-sky-100 hover:bg-sky-200 text-sky-800 text-[10px] font-semibold transition">Düzenle</button>
+                                </div>
+                            </div>
+                        </td>`;
+
+                    AUDIT_COLUMNS.forEach(c => {
+                        const val = v[c.key] ?? '';
+                        if (c.type === 'text') {
+                            const display = val ? val : '<span class="text-slate-300 italic">-</span>';
+                            html += `<td class="px-2 py-2 text-center border-l border-slate-100 cursor-pointer hover:bg-sky-100/50 transition" onclick="window.openEditModal('${v.id}')">
+                                <span class="font-medium text-slate-700 whitespace-nowrap">${display}</span>
+                            </td>`;
+                        } else {
+                            const st = getDateStatus(val);
+                            const cls = getCellBadgeClasses(st.code);
+                            const tooltip = st.diff !== null
+                                ? (st.diff < 0 ? `${Math.abs(st.diff)} gün gecikti` : `${st.diff} gün kaldı`)
+                                : st.label;
+                            html += `<td class="px-1.5 py-2 text-center border-l border-slate-100 cursor-pointer" onclick="window.openEditModal('${v.id}')" title="${tooltip}">
+                                <span class="inline-block w-full px-2 py-1 rounded-lg border text-[11px] whitespace-nowrap ${cls}">${st.label}</span>
+                            </td>`;
+                        }
+                    });
+                    html += `</tr>`;
+                });
+            }
+            html += `</tbody>`;
+            table.innerHTML = html;
+        }
+
+        function renderSire3() {
+            const table = document.getElementById('sire3Table');
+            const mobileWrap = document.getElementById('sire3MobileCards');
+            const filtered = vessels.filter(vesselMatchesFilter);
+
+            // Masaüstü Tablo
+            let tHtml = `<thead class="bg-slate-900 text-white">
+                <tr>
+                    <th class="px-4 py-3 text-left font-bold">Gemi Adı</th>
+                    <th class="px-3 py-3 text-left font-semibold border-l border-slate-700/60">Last (Son SIRE)</th>
+                    <th class="px-3 py-3 text-left font-semibold border-l border-slate-700/60">Last 2nd</th>
+                    <th class="px-3 py-3 text-left font-semibold border-l border-slate-700/60">Last 3rd</th>
+                    <th class="px-3 py-3 text-center font-semibold border-l border-slate-700/60">Next Proposal</th>
+                    <th class="px-3 py-3 text-center font-semibold border-l border-slate-700/60">Last Equinor</th>
+                    <th class="px-3 py-3 text-center font-semibold border-l border-slate-700/60">2 Years Validity</th>
+                    <th class="px-3 py-3 text-center font-semibold border-l border-slate-700/60">CIRCLE K</th>
+                </tr>
+            </thead><tbody class="divide-y divide-slate-200">`;
+
+            let mHtml = '';
+            filtered.forEach((v, idx) => {
+                const bg = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70';
+                const eqSt = getDateStatus(v.lastEquinor);
+                const val2St = getDateStatus(v.twoYearsValidity);
+                const ckSt = getDateStatus(v.circleK);
+
+                tHtml += `<tr class="${bg} hover:bg-sky-50/60 transition cursor-pointer" onclick="window.openEditModal('${v.id}')">
+                    <td class="px-4 py-3 font-bold text-slate-900">${v.name}</td>
+                    <td class="px-3 py-3 border-l border-slate-100"><span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 font-semibold">${v.sireLast || '-'}</span></td>
+                    <td class="px-3 py-3 border-l border-slate-100 text-slate-700">${v.sireLast2nd || '-'}</td>
+                    <td class="px-3 py-3 border-l border-slate-100 text-slate-600">${v.sireLast3rd || '-'}</td>
+                    <td class="px-3 py-3 border-l border-slate-100 text-center font-medium text-indigo-700">${v.nextProposal || '-'}</td>
+                    <td class="px-3 py-3 border-l border-slate-100 text-center"><span class="px-2 py-1 rounded-lg border text-[11px] ${getCellBadgeClasses(eqSt.code)}">${eqSt.label}</span></td>
+                    <td class="px-3 py-3 border-l border-slate-100 text-center"><span class="px-2 py-1 rounded-lg border text-[11px] ${getCellBadgeClasses(val2St.code)}">${val2St.label}</span></td>
+                    <td class="px-3 py-3 border-l border-slate-100 text-center"><span class="px-2 py-1 rounded-lg border text-[11px] ${getCellBadgeClasses(ckSt.code)}">${ckSt.label}</span></td>
+                </tr>`;
+
+                mHtml += `<div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5" onclick="window.openEditModal('${v.id}')">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-bold text-slate-900">${v.name}</h3>
+                        <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-xs font-bold">${v.sireLast || 'Belirtilmedi'}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="bg-slate-50 rounded-xl p-2"><span class="text-slate-400 block text-[10px]">Last 2nd</span><span class="font-medium text-slate-800">${v.sireLast2nd || '-'}</span></div>
+                        <div class="bg-slate-50 rounded-xl p-2"><span class="text-slate-400 block text-[10px]">Last 3rd</span><span class="font-medium text-slate-800">${v.sireLast3rd || '-'}</span></div>
+                        <div class="bg-slate-50 rounded-xl p-2"><span class="text-slate-400 block text-[10px]">Next Proposal</span><span class="font-semibold text-indigo-700">${v.nextProposal || '-'}</span></div>
+                        <div class="bg-slate-50 rounded-xl p-2"><span class="text-slate-400 block text-[10px]">Last Equinor</span><span class="font-medium text-slate-800">${eqSt.label}</span></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100">
+                        <span class="text-slate-500">2Y Validity: <strong class="text-slate-800">${val2St.label}</strong></span>
+                        <span class="text-slate-500">CIRCLE K: <strong class="text-slate-800">${ckSt.label}</strong></span>
+                    </div>
+                </div>`;
+            });
+            tHtml += `</tbody>`;
+            table.innerHTML = tHtml;
+            mobileWrap.innerHTML = mHtml || '<p class="text-center text-slate-400 py-6 text-sm">Kayıt bulunamadı.</p>';
+        }
+
+        function renderCards() {
+            const container = document.getElementById('view-cards');
+            const filtered = vessels.filter(vesselMatchesFilter);
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-10 text-center text-slate-400 border border-slate-200">Filtreye uygun gemi bulunamadı.</div>`;
+                return;
+            }
+            container.innerHTML = filtered.map(v => {
+                const sum = getVesselSummary(v);
+                const sireSt = getDateStatus(v.sire);
+                const urgentItems = AUDIT_COLUMNS.filter(c => c.type === 'date').map(c => {
+                    const st = getDateStatus(v[c.key]);
+                    return { label: c.label, ...st };
+                }).filter(i => i.code === 'overdue' || i.code === 'urgent30' || i.code === 'upcoming')
+                  .sort((a, b) => (a.diff ?? 999) - (b.diff ?? 999));
+
+                return `<div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="px-4 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-bold leading-tight">${v.name}</h3>
+                            <p class="text-[11px] text-slate-300 mt-0.5">Son SIRE: <span class="text-sky-300 font-semibold">${v.sireLast || v.lastDone || '-'}</span></p>
+                        </div>
+                        <button onclick="window.openEditModal('${v.id}')" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-semibold transition flex items-center gap-1">
+                            <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                            <span>Düzenle</span>
+                        </button>
+                    </div>
+                    <div class="p-4 space-y-3 flex-1">
+                        <!-- Özet Rozetler -->
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="rounded-xl bg-rose-50 border border-rose-100 py-2">
+                                <p class="text-lg font-extrabold text-rose-600 leading-none">${sum.overdue}</p>
+                                <p class="text-[10px] font-medium text-rose-500 mt-1">Gecikmiş</p>
+                            </div>
+                            <div class="rounded-xl bg-amber-50 border border-amber-100 py-2">
+                                <p class="text-lg font-extrabold text-amber-600 leading-none">${sum.upcoming}</p>
+                                <p class="text-[10px] font-medium text-amber-600 mt-1">60 Gün</p>
+                            </div>
+                            <div class="rounded-xl bg-emerald-50 border border-emerald-100 py-2">
+                                <p class="text-lg font-extrabold text-emerald-600 leading-none">${sum.valid}</p>
+                                <p class="text-[10px] font-medium text-emerald-600 mt-1">Geçerli</p>
+                            </div>
+                        </div>
+
+                        <!-- SIRE Özeti -->
+                        <div class="flex items-center justify-between text-xs bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
+                            <span class="text-slate-500 font-medium">SIRE Tarihi</span>
+                            <span class="px-2 py-0.5 rounded-lg border text-[11px] ${getCellBadgeClasses(sireSt.code)}">${sireSt.label}</span>
+                        </div>
+
+                        <!-- Acil / Yaklaşan Listesi -->
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Öncelikli Denetimler</p>
+                            ${urgentItems.length === 0
+                                ? `<p class="text-xs text-emerald-700 bg-emerald-50 rounded-xl px-3 py-2 border border-emerald-100">Gecikmiş veya 60 gün içinde yaklaşan denetim yok.</p>`
+                                : `<div class="space-y-1.5">${urgentItems.slice(0, 5).map(item => `
+                                    <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg border ${getCellBadgeClasses(item.code)}">
+                                        <span class="font-medium truncate mr-2">${item.label}</span>
+                                        <span class="whitespace-nowrap text-[11px]">${item.label === item.diff ? '' : item.diff < 0 ? `${Math.abs(item.diff)}g gecikti` : `${item.diff}g kaldı`}</span>
+                                    </div>`).join('')}
+                                    ${urgentItems.length > 5 ? `<p class="text-[11px] text-slate-400 text-right">+${urgentItems.length - 5} diğer kayıt</p>` : ''}
+                                </div>`
+                            }
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderActions() {
+            const list = document.getElementById('actionsList');
+            const items = [];
+            vessels.filter(vesselMatchesFilter).forEach(v => {
+                AUDIT_COLUMNS.filter(c => c.type === 'date').forEach(c => {
+                    const st = getDateStatus(v[c.key]);
+                    if (st.diff !== null && st.diff <= 90) {
+                        items.push({
+                            vesselId: v.id,
+                            vesselName: v.name,
+                            auditLabel: c.label,
+                            dateStr: st.label,
+                            diff: st.diff,
+                            code: st.code
+                        });
+                    }
+                });
+            });
+            items.sort((a, b) => a.diff - b.diff);
+            document.getElementById('actionsCountText').textContent = `${items.length} Kayıt`;
+
+            if (items.length === 0) {
+                list.innerHTML = `<div class="p-8 text-center text-slate-400 text-sm">Önümüzdeki 90 gün içinde gecikmiş veya yaklaşan denetim bulunmuyor.</div>`;
+                return;
+            }
+            list.innerHTML = items.map(it => {
+                const isOver = it.diff < 0;
+                const badgeCls = isOver
+                    ? 'bg-rose-100 text-rose-800 border-rose-200'
+                    : it.diff <= 60
+                        ? 'bg-amber-100 text-amber-800 border-amber-200'
+                        : 'bg-sky-100 text-sky-800 border-sky-200';
+                const statusText = isOver
+                    ? `${Math.abs(it.diff)} gün gecikti`
+                    : it.diff === 0
+                        ? 'Bugün!'
+                        : `${it.diff} gün kaldı`;
+                return `<div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 cursor-pointer transition" onclick="window.openEditModal('${it.vesselId}')">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl ${isOver ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-600'} flex items-center justify-center shrink-0">
+                            <i data-lucide="${isOver ? 'alert-octagon' : 'clock'}" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-slate-900 truncate">${it.vesselName} <span class="font-normal text-slate-500">— ${it.auditLabel}</span></p>
+                            <p class="text-xs text-slate-500">Planlanan / Son Tarih: <strong class="text-slate-700">${it.dateStr}</strong></p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-xl border text-xs font-bold whitespace-nowrap ${badgeCls}">${statusText}</span>
+                </div>`;
+            }).join('');
+        }
+
+        // ============================================================
+        // 7. DÜZENLEME, YENİ GEMİ EKLEME VE SİLME MODALLARI
+        // ============================================================
+        let isCreatingNew = false;
+
+        window.openEditModal = function (vesselId) {
+            const v = vessels.find(x => x.id === vesselId);
+            if (!v) return;
+            isCreatingNew = false;
+            editingVesselId = vesselId;
+            document.getElementById('modalVesselTitle').textContent = `${v.name} — Denetim & SIRE Bilgileri`;
+            document.getElementById('editVesselName').value = v.name || '';
+            document.getElementById('deleteVesselBtn').classList.remove('hidden');
+
+            const mainWrap = document.getElementById('modalMainFields');
+            mainWrap.innerHTML = AUDIT_COLUMNS.map(c => `
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">${c.label}</label>
+                    <input type="text" data-key="${c.key}" value="${(v[c.key] || '').replace(/"/g, '&quot;')}"
+                        placeholder="${c.type === 'date' ? 'GG.AA.YYYY veya N/A' : 'Şirket adı'}"
+                        class="modal-field w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 bg-slate-50" />
+                </div>
+            `).join('');
+
+            const s3Wrap = document.getElementById('modalSire3Fields');
+            s3Wrap.innerHTML = SIRE3_FIELDS.map(c => `
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">${c.label}</label>
+                    <input type="text" data-key="${c.key}" value="${(v[c.key] || '').replace(/"/g, '&quot;')}"
+                        placeholder="${c.type === 'date' ? 'GG.AA.YYYY veya N/A' : 'Şirket adı'}"
+                        class="modal-field w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 bg-slate-50" />
+                </div>
+            `).join('');
+
+            document.getElementById('editNotes').value = v.notes || '';
+            const modal = document.getElementById('editModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        };
+
+        document.getElementById('addVesselBtn').addEventListener('click', () => {
+            isCreatingNew = true;
+            editingVesselId = null;
+            document.getElementById('modalVesselTitle').textContent = 'Yeni Gemi Ekle';
+            document.getElementById('editVesselName').value = '';
+            document.getElementById('deleteVesselBtn').classList.add('hidden');
+
+            document.getElementById('modalMainFields').innerHTML = AUDIT_COLUMNS.map(c => `
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">${c.label}</label>
+                    <input type="text" data-key="${c.key}" value=""
+                        placeholder="${c.type === 'date' ? 'GG.AA.YYYY veya N/A' : 'Şirket adı'}"
+                        class="modal-field w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 bg-slate-50" />
+                </div>
+            `).join('');
+
+            document.getElementById('modalSire3Fields').innerHTML = SIRE3_FIELDS.map(c => `
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">${c.label}</label>
+                    <input type="text" data-key="${c.key}" value=""
+                        placeholder="${c.type === 'date' ? 'GG.AA.YYYY veya N/A' : 'Şirket adı'}"
+                        class="modal-field w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 bg-slate-50" />
+                </div>
+            `).join('');
+
+            document.getElementById('editNotes').value = '';
+            const modal = document.getElementById('editModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        });
+
+        function closeModal() {
+            const modal = document.getElementById('editModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            editingVesselId = null;
+            isCreatingNew = false;
+        }
+
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+        document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const vName = document.getElementById('editVesselName').value.trim();
+            if (!vName) {
+                showToast('Lütfen gemi adını girin.', 'error');
+                return;
+            }
+            const id = isCreatingNew
+                ? vName.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + Date.now().toString(36)
+                : editingVesselId;
+            const orig = isCreatingNew ? { id, name: vName } : (vessels.find(x => x.id === editingVesselId) || { id, name: vName });
+            const updated = { ...orig, id, name: vName };
+            document.querySelectorAll('.modal-field').forEach(inp => {
+                const key = inp.dataset.key;
+                updated[key] = cleanDateStr(inp.value);
+            });
+            updated.notes = document.getElementById('editNotes').value.trim();
+
+            try {
+                await saveVesselToCloud(updated);
+                closeModal();
+                showToast(`${updated.name} ${isCreatingNew ? 'filoya eklendi' : 'başarıyla güncellendi'}.`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Kaydedilirken bir hata oluştu.', 'error');
+            }
+        });
+
+        // Gemi Silme Onay Akışı
+        const deleteModal = document.getElementById('deleteConfirmModal');
+        document.getElementById('deleteVesselBtn').addEventListener('click', () => {
+            if (!editingVesselId) return;
+            const v = vessels.find(x => x.id === editingVesselId);
+            document.getElementById('deleteVesselNameText').textContent = v ? v.name : '';
+            deleteModal.classList.remove('hidden');
+            deleteModal.classList.add('flex');
+        });
+        document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+        });
+        document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+            if (!editingVesselId) return;
+            const v = vessels.find(x => x.id === editingVesselId);
+            try {
+                await deleteVesselFromCloud(editingVesselId);
+                deleteModal.classList.add('hidden');
+                deleteModal.classList.remove('flex');
+                closeModal();
+                showToast(`${v ? v.name : 'Gemi'} filodan silindi.`, 'info');
+            } catch (err) {
+                console.error(err);
+                showToast('Silme işlemi sırasında hata oluştu.', 'error');
+            }
+        });
+
+        // PWA Kurulum Modalı
+        const pwaModal = document.getElementById('pwaModal');
+        document.getElementById('pwaInstallBtn').addEventListener('click', () => {
+            pwaModal.classList.remove('hidden');
+            pwaModal.classList.add('flex');
+        });
+        document.getElementById('closePwaModalBtn').addEventListener('click', () => {
+            pwaModal.classList.add('hidden');
+            pwaModal.classList.remove('flex');
+        });
+        document.getElementById('nativeInstallBtn')?.addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            document.getElementById('nativeInstallWrap')?.classList.add('hidden');
+        });
+
+        // ============================================================
+        // 8. CSV İÇE VE DIŞA AKTAR (NOKTALI VİRGÜL ';' AYRAÇLI)
+        // ============================================================
+        document.getElementById('csvExportBtn').addEventListener('click', () => {
+            const headers = [
+                'Vessel', 'SIRE', 'Last Done', 'Next Proposal', 'CDI',
+                'Nav audit', 'Mooring audit', 'Cargo Audit', 'Sire Based Marine Insp',
+                'SIRE Based Technical', 'Technical Eng. Audit', 'PSC (Paris Mou)',
+                'USCG', 'FSC', 'Internal AUDIT', 'Ext. ISM AUDIT',
+                'Last', 'Last 2nd', 'Last 3rd', 'Last Equinor', '2 Years validity', 'CIRCLE K', 'Notes'
+            ];
+            const rows = vessels.map(v => [
+                v.name, v.sire, v.lastDone, v.nextProposal, v.cdi,
+                v.navAudit, v.mooringAudit, v.cargoAudit, v.sireBasedMarine,
+                v.sireBasedTech, v.techEngAudit, v.psc,
+                v.uscg, v.fsc, v.internalAudit, v.extIsmAudit,
+                v.sireLast, v.sireLast2nd, v.sireLast3rd, v.lastEquinor, v.twoYearsValidity, v.circleK,
+                (v.notes || '').replace(/[\r\n;]+/g, ' ')
+            ].map(x => cleanDateStr(x)).join(';'));
+
+            const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Armona_Fleet_Schedule_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Güncel CSV dosyası indirildi.', 'success');
+        });
+
+        document.getElementById('csvImportInput').addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                try {
+                    const text = ev.target.result;
+                    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                    let updatedCount = 0;
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = lines[i].split(';');
+                        const vName = (cols[0] || '').trim();
+                        if (!vName || vName.toUpperCase().includes('LAST 3 SIRE') || vName.toUpperCase() === 'VESSEL') continue;
+                        const id = vName.toLowerCase().replace(/[^a-z0-9]/g, '');
+                        const existing = vessels.find(x => x.id === id);
+                        const obj = existing ? { ...existing } : { id, name: vName, notes: '' };
+                        if (cols.length >= 15) {
+                            obj.sire = cleanDateStr(cols[1]);
+                            obj.lastDone = cleanDateStr(cols[2]);
+                            obj.nextProposal = cleanDateStr(cols[3]);
+                            obj.cdi = cleanDateStr(cols[4]);
+                            obj.navAudit = cleanDateStr(cols[5]);
+                            obj.mooringAudit = cleanDateStr(cols[6]);
+                            obj.cargoAudit = cleanDateStr(cols[7]);
+                            obj.sireBasedMarine = cleanDateStr(cols[8]);
+                            obj.sireBasedTech = cleanDateStr(cols[9]);
+                            obj.techEngAudit = cleanDateStr(cols[10]);
+                            obj.psc = cleanDateStr(cols[11]);
+                            obj.uscg = cleanDateStr(cols[12]);
+                            obj.fsc = cleanDateStr(cols[13]);
+                            obj.internalAudit = cleanDateStr(cols[14]);
+                            obj.extIsmAudit = cleanDateStr(cols[15] || '');
+                            if (cols.length >= 22) {
+                                obj.sireLast = cleanDateStr(cols[16]);
+                                obj.sireLast2nd = cleanDateStr(cols[17]);
+                                obj.sireLast3rd = cleanDateStr(cols[18]);
+                                obj.lastEquinor = cleanDateStr(cols[19]);
+                                obj.twoYearsValidity = cleanDateStr(cols[20]);
+                                obj.circleK = cleanDateStr(cols[21]);
+                                obj.notes = cleanDateStr(cols[22] || '');
+                            }
+                            await saveVesselToCloud(obj);
+                            updatedCount++;
+                        }
+                    }
+                    showToast(`${updatedCount} gemi CSV'den güncellendi.`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('CSV dosyası okunurken hata oluştu.', 'error');
+                } finally {
+                    e.target.value = '';
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
+        });
+
+        // ============================================================
+        // 9. SEKMELER, FİLTRELER VE ARAMA
+        // ============================================================
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const active = btn.dataset.tab === tabName;
+                btn.classList.toggle('bg-sky-600', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('shadow', active);
+                btn.classList.toggle('text-slate-300', !active);
+            });
+            document.querySelectorAll('.tab-btn-mobile').forEach(btn => {
+                const active = btn.dataset.tab === tabName;
+                btn.classList.toggle('text-sky-400', active);
+                btn.classList.toggle('text-slate-400', !active);
+            });
+            document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+            const target = document.getElementById(`view-${tabName}`);
+            if (target) target.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        window.setFilterAndFocus = function (filter) {
+            currentFilter = filter === 'valid' ? 'all' : filter;
+            updateFilterButtons();
+            if (filter === 'overdue' || filter === 'upcoming') {
+                switchTab('actions');
+            }
+            renderAll();
+        };
+
+        function updateFilterButtons() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const active = btn.dataset.filter === currentFilter;
+                btn.className = active
+                    ? 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition'
+                    : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            });
+        }
+
+        document.querySelectorAll('.tab-btn, .tab-btn-mobile').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+                updateFilterButtons();
+                renderAll();
+            });
+        });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            searchQuery = e.target.value.trim();
+            renderAll();
+        });
+
+        document.getElementById('refDateInput').addEventListener('change', (e) => {
+            const val = e.target.value;
+            if (!val) return;
+            const [y, m, d] = val.split('-').map(Number);
+            refDate = new Date(y, m - 1, d);
+            renderAll();
+        });
+
+        // Başlangıç çizimi ve bulut bağlantısı
+        renderAll();
+        initFirebase();
+    </script>
+</body>
+</html>
