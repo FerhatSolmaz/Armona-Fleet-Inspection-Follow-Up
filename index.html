@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F2942" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Armona Denetim" />
+  <title>Armona Denizcilik — Filo Denetim & SIRE Takip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --brand-navy: #0F2942; --brand-navy-dark: #091A2B; --brand-navy-soft: #EBF1F6;
+      --brand-amber: #F09D21; --brand-amber-dark: #D4840E; --brand-amber-soft: #FEF5E6;
+      --bg-page: #F4F6F9; --bg-card: #FFFFFF; --bg-subtle: #F8FAFC;
+      --text-main: #0F2942; --text-muted: #5A6B7C; --border-light: #DCE3EC;
+      --st-overdue-bg: #FEE2E2; --st-overdue-fg: #991B1B; --st-overdue-bd: #FCA5A5;
+      --st-urgent-bg: #FFEDD5; --st-urgent-fg: #9A3412; --st-urgent-bd: #FDBA74;
+      --st-warn-bg: #FEF9C3; --st-warn-fg: #854D0E; --st-warn-bd: #FDE047;
+      --st-ok-bg: #DCFCE7; --st-ok-fg: #166534; --st-ok-bd: #86EFAC;
+      --st-na-bg: #F1F5F9; --st-na-fg: #64748B; --st-na-bd: #CBD5E1;
+      --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 41, 66, 0.06); --shadow-md: 0 6px 20px rgba(15, 41, 66, 0.10);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-page); color: var(--text-main); padding-bottom: 84px; }
+    .topbar { background: linear-gradient(135deg, var(--brand-navy-dark) 0%, var(--brand-navy) 100%); color: #FFFFFF; border-bottom: 3px solid var(--brand-amber); position: sticky; top: 0; z-index: 40; box-shadow: var(--shadow-sm); }
+    .topbar-inner { max-width: 1600px; margin: 0 auto; padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+    .brand-block { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { width: 42px; height: 42px; border-radius: 10px; background: rgba(255,255,255,0.08); border: 1px solid rgba(240,157,33,0.45); display: grid; place-items: center; }
+    .brand-title { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .brand-badge { background: var(--brand-amber); color: var(--brand-navy-dark); font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; }
+    .brand-sub { font-size: 0.78rem; color: #CBD5E1; margin-top: 2px; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; background: rgba(255,255,255,0.10); color: #F8FAFC; border: 1px solid rgba(255,255,255,0.16); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand-amber); }
+    .btn { border: 1px solid transparent; border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.8rem; font-weight: 600; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .btn-amber { background: var(--brand-amber); color: var(--brand-navy-dark); }
+    .btn-amber:hover { background: var(--brand-amber-dark); color: #FFFFFF; }
+    .btn-navy { background: var(--brand-navy); color: #FFFFFF; }
+    .btn-ghost-light { background: rgba(255,255,255,0.08); color: #FFFFFF; border-color: rgba(255,255,255,0.22); }
+    .btn-outline { background: var(--bg-card); color: var(--text-main); border-color: var(--border-light); }
+    .btn-danger-soft { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+    .btn-sm { padding: 5px 9px; font-size: 0.75rem; }
+    .container { max-width: 1600px; margin: 0 auto; padding: 18px 20px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 14px 16px; box-shadow: var(--shadow-sm); border-left: 4px solid var(--brand-navy); }
+    .kpi-card.amber { border-left-color: var(--brand-amber); } .kpi-card.red { border-left-color: #DC2626; } .kpi-card.orange { border-left-color: #EA580C; } .kpi-card.yellow { border-left-color: #CA8A04; } .kpi-card.green { border-left-color: #16A34A; }
+    .kpi-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-value { font-size: 1.55rem; font-weight: 700; margin-top: 4px; }
+    .kpi-note { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+    .toolbar { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn { border: 1px solid var(--border-light); background: var(--bg-subtle); color: var(--text-main); padding: 8px 13px; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--brand-navy); color: #FFFFFF; border-color: var(--brand-navy); box-shadow: inset 0 -2px 0 var(--brand-amber); }
+    .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .input, .select { border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 7px 10px; font-size: 0.8rem; font-family: inherit; background: #FFFFFF; color: var(--text-main); }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 0.76rem; color: var(--text-muted); }
+    .badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 6px; font-size: 0.73rem; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+    .st-overdue { background: var(--st-overdue-bg); color: var(--st-overdue-fg); border-color: var(--st-overdue-bd); }
+    .st-urgent { background: var(--st-urgent-bg); color: var(--st-urgent-fg); border-color: var(--st-urgent-bd); }
+    .st-warn { background: var(--st-warn-bg); color: var(--st-warn-fg); border-color: var(--st-warn-bd); }
+    .st-ok { background: var(--st-ok-bg); color: var(--st-ok-fg); border-color: var(--st-ok-bd); }
+    .st-na { background: var(--st-na-bg); color: var(--st-na-fg); border-color: var(--st-na-bd); }
+    .table-wrap { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-md); overflow-x: auto; box-shadow: var(--shadow-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    thead th { background: var(--brand-navy); color: #FFFFFF; font-weight: 600; text-align: left; padding: 10px; border-bottom: 2px solid var(--brand-amber); position: sticky; top: 0; z-index: 10; white-space: nowrap; }
+    tbody td { padding: 9px 10px; border-bottom: 1px solid var(--border-light); vertical-align: middle; white-space: nowrap; }
+    tbody tr:hover { background: var(--brand-amber-soft); }
+    .sticky-col { position: sticky; left: 0; background: var(--bg-card); z-index: 5; font-weight: 700; border-right: 1px solid var(--border-light); }
+    thead th.sticky-col { background: var(--brand-navy-dark); z-index: 15; }
+    .cell-clickable { cursor: pointer; }
+    .company-chip { display: inline-block; background: var(--brand-navy-soft); color: var(--brand-navy); font-weight: 600; padding: 3px 8px; border-radius: 6px; font-size: 0.74rem; }
+    .company-chip.amber { background: var(--brand-amber-soft); color: #8A4B00; border: 1px solid rgba(240,157,33,0.45); }
+    .sub-inspector { display: block; font-size: 0.69rem; color: var(--text-muted); margin-top: 2px; font-weight: 500; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+    .vessel-card { background: var(--bg-card); border: 1px solid var(--border-light); border-top: 4px solid var(--brand-navy); border-radius: var(--radius-md); padding: 14px; }
+    .vessel-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); }
+    .vessel-name { font-size: 1rem; font-weight: 700; color: var(--brand-navy); }
+    .card-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; font-size: 0.79rem; border-bottom: 1px dashed #EDF2F7; }
+    .history-item { border-left: 3px solid var(--brand-amber); background: var(--bg-subtle); padding: 10px 12px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin-bottom: 8px; font-size: 0.8rem; }
+    .history-meta { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-card); border-top: 2px solid var(--brand-amber); display: none; grid-template-columns: repeat(5, 1fr); z-index: 45; }
+    .bottom-nav button { background: transparent; border: none; padding: 9px 2px; font-family: inherit; font-size: 0.66rem; font-weight: 600; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .bottom-nav button.active { color: var(--brand-navy); background: var(--brand-amber-soft); }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(9,26,43,0.58); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--bg-card); border-radius: var(--radius-lg); width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-md); }
+    .modal-head { background: var(--brand-navy); color: #FFFFFF; padding: 14px 18px; border-bottom: 3px solid var(--brand-amber); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 5; }
+    .modal-title { font-size: 0.98rem; font-weight: 700; }
+    .modal-close { background: rgba(255,255,255,0.12); color: #FFFFFF; border: none; border-radius: 8px; width: 32px; height: 32px; font-size: 1.1rem; cursor: pointer; }
+    .modal-body { padding: 18px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+    .textarea { border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 8px 10px; font-family: inherit; font-size: 0.82rem; min-height: 76px; }
+    .modal-foot { padding: 12px 18px; border-top: 1px solid var(--border-light); background: var(--bg-subtle); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+
+    .alert-toast { position: fixed; bottom: 76px; right: 20px; width: min(370px, calc(100vw - 32px)); background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-light); border-left: 5px solid #DC2626; border-radius: var(--radius-md); box-shadow: var(--shadow-md); z-index: 85; display: none; overflow: hidden; }
+    .alert-toast.show { display: block; }
+    .alert-toast-head { background: var(--brand-navy); color: #FFFFFF; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.82rem; font-weight: 700; }
+    .alert-toast-close { background: rgba(255,255,255,0.14); color: #FFFFFF; border: none; border-radius: 6px; width: 24px; height: 24px; font-size: 1rem; line-height: 1; cursor: pointer; }
+    .alert-toast-body { padding: 10px 12px; max-height: 220px; overflow-y: auto; font-size: 0.78rem; }
+    .alert-toast-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px dashed var(--border-light); }
+    .alert-toast-item:last-child { border-bottom: none; }
+    .alert-toast-foot { padding: 8px 12px; background: var(--bg-subtle); border-top: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .toast { position: fixed; bottom: 76px; right: 20px; background: var(--brand-navy-dark); color: #FFFFFF; border-left: 4px solid var(--brand-amber); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 600; z-index: 80; opacity: 0; transition: all 0.2s ease; pointer-events: none; }
+    .toast.show { opacity: 1; }
+    @media (max-width: 768px) { .header-actions { width: 100%; justify-content: flex-start; } .bottom-nav { display: grid; } }
+    @media print {
+      body { background: #FFFFFF; padding-bottom: 0; }
+      .topbar, .toolbar, .bottom-nav, .toast, .modal-backdrop, .btn { display: none !important; }
+      .container { max-width: 100%; padding: 0; }
+      thead th { position: static; background: #0F2942 !important; color: #FFFFFF !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .badge, .company-chip, .kpi-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .print-header { display: block !important; margin-bottom: 12px; border-bottom: 2px solid #F09D21; padding-bottom: 8px; }
+    }
+    .print-header { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-block">
+        <div class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M16 4L25 27H20.2L16 15.2L11.8 27H7L16 4Z" fill="#F09D21"/><path d="M16 18.5L19.5 27H12.5L16 18.5Z" fill="#FFFFFF"/></svg></div>
+        <div>
+          <div class="brand-title"><span>Armona Denizcilik</span><span class="brand-badge">Filo Denetim PWA</span></div>
+          <div class="brand-sub">10 Gemi • 12 Denetim • 6M Kontrolü • Geçmiş & PDF</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="status-pill"><span class="status-dot"></span><span>Yerel + Tarayıcı Kayıt</span></span>
+        <button class="btn btn-amber" onclick="openAddVesselModal()">+ Yeni Gemi</button>
+        <button class="btn btn-ghost-light" onclick="openThresholdModal()">Uyarı Eşikleri</button>
+        <button class="btn btn-ghost-light" onclick="exportPDF()">PDF / Yazdır</button>
+        <button class="btn btn-ghost-light" onclick="document.getElementById('csvFileInput').click()">CSV İçe Aktar</button>
+        <button class="btn btn-ghost-light" onclick="exportCSV()">CSV Dışa Aktar</button>
+        <button class="btn btn-ghost-light" onclick="openPwaModal()">PWA</button>
+        <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none" onchange="handleCsvImport(event)" />
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <div class="print-header"><h2 style="margin:0;color:#0F2942;">Armona Denizcilik — Filo Denetim & SIRE Raporu</h2><div id="printMeta" style="font-size:0.82rem;color:#475569;margin-top:4px;"></div></div>
+    <section class="kpi-grid" id="kpiGrid"></section>
+    <section class="toolbar">
+      <div class="tabs" id="desktopTabs">
+        <button class="tab-btn active" data-tab="matrix" onclick="switchTab('matrix')">Genel Bakış (Matris)</button>
+        <button class="tab-btn" data-tab="sire3" onclick="switchTab('sire3')">Son 3 SIRE & Şirketler</button>
+        <button class="tab-btn" data-tab="cards" onclick="switchTab('cards')">Gemi Kartları</button>
+        <button class="tab-btn" data-tab="alerts" onclick="switchTab('alerts')">Yaklaşan & Gecikmiş</button>
+        <button class="tab-btn" data-tab="history" onclick="switchTab('history')">Geçmiş Kayıtlar</button>
+      </div>
+      <div class="filters">
+        <input type="text" id="searchInput" class="input" placeholder="Gemi, şirket veya denetçi ara..." oninput="renderAll()" />
+        <select id="statusFilter" class="select" onchange="renderAll()">
+          <option value="ALL">Tüm Durumlar</option>
+          <option value="OVERDUE">Gecikmiş (Kırmızı)</option>
+          <option value="URGENT">Acil Eşik (Turuncu)</option>
+          <option value="WARN">Uyarı Eşiği (Sarı)</option>
+          <option value="OK">Geçerli (Yeşil)</option>
+        </select>
+        <label style="font-size:0.75rem;color:var(--text-muted);font-weight:600;">Referans:</label>
+        <input type="date" id="refDateInput" class="input" value="2026-12-23" onchange="renderAll()" />
+        <button class="btn btn-outline btn-sm" onclick="showStartupAlertIfNeeded(true)">Uyarı Kartı</button>
+        <button class="btn btn-outline btn-sm" onclick="resetDemoData()">Veriyi Sıfırla</button>
+      </div>
+    </section>
+    <div class="legend" id="legendBar"></div>
+    <section id="tabContent"></section>
+  </main>
+  <nav class="bottom-nav" id="mobileNav">
+    <button class="active" data-tab="matrix" onclick="switchTab('matrix')"><span>📊</span><span>Matris</span></button>
+    <button data-tab="sire3" onclick="switchTab('sire3')"><span>🏢</span><span>3 SIRE</span></button>
+    <button data-tab="cards" onclick="switchTab('cards')"><span>🚢</span><span>Kartlar</span></button>
+    <button data-tab="alerts" onclick="switchTab('alerts')"><span>⚠️</span><span>Uyarı</span></button>
+    <button data-tab="history" onclick="switchTab('history')"><span>🕒</span><span>Geçmiş</span></button>
+  </nav>
+  <div class="modal-backdrop" id="editModal"><div class="modal"><div class="modal-head"><div class="modal-title" id="modalTitle">Düzenle</div><button class="modal-close" onclick="closeModal('editModal')">&times;</button></div><div class="modal-body" id="modalBody"></div><div class="modal-foot" id="modalFoot"></div></div></div>
+  <div class="modal-backdrop" id="deleteModal"><div class="modal" style="max-width:440px;"><div class="modal-head"><div class="modal-title">Sil</div><button class="modal-close" onclick="closeModal('deleteModal')">&times;</button></div><div class="modal-body"><p id="deleteConfirmText" style="margin:0;"></p></div><div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('deleteModal')">Vazgeç</button><button class="btn btn-danger-soft" id="confirmDeleteBtn">Evet, Sil</button></div></div></div>
+  <div class="modal-backdrop" id="pwaModal"><div class="modal" style="max-width:520px;"><div class="modal-head"><div class="modal-title">PWA Kurulum</div><button class="modal-close" onclick="closeModal('pwaModal')">&times;</button></div><div class="modal-body" style="font-size:0.85rem;line-height:1.6;"><p style="margin-top:0;"><strong>iPhone:</strong> Paylaş → Ana Ekrana Ekle.</p><p style="margin-bottom:0;"><strong>Android:</strong> Üç nokta (⋮) → Kısayol oluştur veya Uygulamayı yükle.</p></div><div class="modal-foot"><button class="btn btn-navy" onclick="closeModal('pwaModal')">Anladım</button></div></div></div>
+  <div class="toast" id="toast"></div>
+<div class="alert-toast" id="startupAlertToast" role="status" aria-live="polite">
+    <div class="alert-toast-head">
+      <span id="startupAlertTitle">⚠️ Denetim Uyarısı</span>
+      <button class="alert-toast-close" onclick="dismissStartupAlert()" title="Kapat">&times;</button>
+    </div>
+    <div class="alert-toast-body" id="startupAlertBody"></div>
+    <div class="alert-toast-foot">
+      <button class="btn btn-outline btn-sm" onclick="switchTab('alerts');dismissStartupAlert();">Uyarı Sekmesine Git</button>
+      <button class="btn btn-navy btn-sm" onclick="dismissStartupAlert()">Kapat</button>
+    </div>
+  </div>
+  <script>
+    const STORAGE_KEY_VESSELS = "armona_fleet_vessels_v4", STORAGE_KEY_SIRE3 = "armona_fleet_sire3_v2", STORAGE_KEY_THRESHOLDS = "armona_fleet_thresholds_v1", STORAGE_KEY_HISTORY = "armona_fleet_history_v1";
+    const DEFAULT_THRESHOLDS = { urgentDays: 30, warnDays: 90, sixMonthDays: 183 };
+    const DEFAULT_VESSELS = [{"id": "alexandria", "vessel": "Alexandria", "sire": "12.03.2027", "lastDone": "Maxcom", "nextProposal": "Shell", "cdi": "N/A", "navAudit": "11.07.2027", "mooringAudit": "11.07.2027", "cargoAudit": "13.07.2027", "sireMarineInsp": "13.07.2027", "sireMarineBy": "Faruk Şahin", "sixM": "", "sireTechInsp": "14.04.2027", "sireTechBy": "İbrahim Ethem Şahin", "techEngAudit": "30.12.1900", "pscParisMou": "30.12.1900", "uscg": "12.05.2027", "fsc": "12.05.2027", "internalAudit": "13.04.2027", "extIsmAudit": "30.12.1900", "notes": "", "history": []}, {"id": "alicante", "vessel": "Alicante", "sire": "10.02.2027", "lastDone": "Repsol", "nextProposal": "Equinor", "cdi": "27.07.2027", "navAudit": "7.12.2026", "mooringAudit": "7.12.2026", "cargoAudit": "7.12.2026", "sireMarineInsp": "7.12.2026", "sireMarineBy": "Faruk Şahin", "sixM": "", "sireTechInsp": "25.06.2027", "sireTechBy": "Yavuz Duran", "techEngAudit": "26.06.2027", "pscParisMou": "22.11.2027", "uscg": "N/A", "fsc": "17.10.2027", "internalAudit": "26.06.2027", "extIsmAudit": "30.12.1900", "notes": "", "history": []}, {"id": "almeria", "vessel": "Almeria", "sire": "11.03.2027", "lastDone": "Q8", "nextProposal": "Equinor", "cdi": "30.07.2027", "navAudit": "23.01.2027", "mooringAudit": "23.01.2027", "cargoAudit": "23.01.2027", "sireMarineInsp": "23.01.2027", "sireMarineBy": "Faruk Şahin", "sixM": "", "sireTechInsp": "26.06.2027", "sireTechBy": "Esmaeil Navab", "techEngAudit": "15.02.2027", "pscParisMou": "18.09.2027", "uscg": "N/A", "fsc": "6.06.2025", "internalAudit": "30.09.2027", "extIsmAudit": "30.12.1900", "notes": "", "history": []}, {"id": "amsterdam", "vessel": "Amsterdam", "sire": "25.02.2027", "lastDone": "Maxcom Chemical", "nextProposal": "Shell", "cdi": "N/A", "navAudit": "25.05.2027", "mooringAudit": "25.05.2027", "cargoAudit": "25.05.2027", "sireMarineInsp": "25.05.2027", "sireMarineBy": "Barış Canbaz", "sixM": "", "sireTechInsp": "15.04.2027", "sireTechBy": "Yavuz Duran", "techEngAudit": "31.12.2026", "pscParisMou": "6.02.2027", "uscg": "N/A", "fsc": "25.05.2027", "internalAudit": "8.04.2027", "extIsmAudit": "30.12.1900", "notes": "", "history": []}, {"id": "antao", "vessel": "Antao", "sire": "10.12.2025", "lastDone": "IPLOM", "nextProposal": "", "cdi": "N/A", "navAudit": "11.10.2027", "mooringAudit": "11.10.2027", "cargoAudit": "11.10.2027", "sireMarineInsp": "11.10.2027", "sireMarineBy": "Barış Canbaz", "sixM": "", "sireTechInsp": "13.06.2027", "sireTechBy": "Yavuz Duran", "techEngAudit": "14.06.2027", "pscParisMou": "21.10.2026", "uscg": "N/A", "fsc": "15.09.2026", "internalAudit": "9.10.2027", "extIsmAudit": "30.12.1900", "notes": "", "history": []}, {"id": "antibes", "vessel": "Antibes", "sire": "17.04.2027", "lastDone": "Alma", "nextProposal": "Equinor", "cdi": "17.03.2027", "navAudit": "25.06.2027", "mooringAudit": "28.06.2027", "cargoAudit": "28.06.2027", "sireMarineInsp": "28.06.2027", "sireMarineBy": "Faruk Şahin", "sixM": "", "sireTechInsp": "5.12.2026", "sireTechBy": "Esmaeil Navab", "techEngAudit": "5.12.2026", "pscParisMou": "25.05.2027", "uscg": "N/A", "fsc": "12.05.2027", "internalAudit": "27.03.2027", "extIsmAudit": "30.12.1900", "notes": "", "history": []}, {"id": "araceli", "vessel": "Araceli", "sire": "14.06.2027", "lastDone": "Maxcom", "nextProposal": "", "cdi": "30.06.2027", "navAudit": "25.10.2027", "mooringAudit": "25.10.2027", "cargoAudit": "23.10.2027", "sireMarineInsp": "25.10.2027", "sireMarineBy": "Barış Canbaz", "sixM": "", "sireTechInsp": "22.03.2027", "sireTechBy": "İbrahim Ethem Şahin", "techEngAudit": "22.03.2027", "pscParisMou": "14.12.2026", "uscg": "N/A", "fsc": "26.11.2027", "internalAudit": "22.12.2026", "extIsmAudit": "30.12.1900", "notes": "", "history": []}, {"id": "arki", "vessel": "Arki", "sire": "17.03.2027", "lastDone": "Iplom", "nextProposal": "", "cdi": "10.02.2027", "navAudit": "23.03.2027", "mooringAudit": "24.03.2027", "cargoAudit": "24.03.2027", "sireMarineInsp": "15.01.2027", "sireMarineBy": "Barış Canbaz", "sixM": "", "sireTechInsp": "10.05.2027", "sireTechBy": "İbrahim Ethem Şahin", "techEngAudit": "10.05.2027", "pscParisMou": "1.07.2027", "uscg": "N/A", "fsc": "11.06.2027", "internalAudit": "14.02.2027", "extIsmAudit": "30.12.1900", "notes": "", "history": []}, {"id": "artemida", "vessel": "Artemida", "sire": "10.02.2027", "lastDone": "Adnoc", "nextProposal": "Adnoc", "cdi": "N/A", "navAudit": "15.03.2027", "mooringAudit": "31.12.2026", "cargoAudit": "31.12.2026", "sireMarineInsp": "11.01.2027", "sireMarineBy": "Barış Canbaz", "sixM": "", "sireTechInsp": "15.05.2027", "sireTechBy": "Esmaeil Navab", "techEngAudit": "22.07.2027", "pscParisMou": "30.12.1900", "uscg": "N/A", "fsc": "4.05.2027", "internalAudit": "12.03.2027", "extIsmAudit": "30.12.1900", "notes": "", "history": []}, {"id": "augusta", "vessel": "Augusta", "sire": "3.06.2027", "lastDone": "VIVA Aust", "nextProposal": "", "cdi": "11.05.2027", "navAudit": "14.05.2027", "mooringAudit": "14.05.2027", "cargoAudit": "14.05.2027", "sireMarineInsp": "14.05.2027", "sireMarineBy": "Faruk Şahin", "sixM": "", "sireTechInsp": "4.12.2027", "sireTechBy": "Yavuz Duran", "techEngAudit": "6.12.2027", "pscParisMou": "15.10.2027", "uscg": "N/A", "fsc": "7.07.2027", "internalAudit": "1.04.2027", "extIsmAudit": "30.12.1900", "notes": "", "history": []}];
+    const DEFAULT_SIRE3 = [{"id": "alexandria", "vessel": "Alexandria", "last": "Maxcom", "last2nd": "Shell", "last3rd": "Vivo", "lastEquinor": "N/A", "twoYearsValidity": "N/A", "circleK": "N/A"}, {"id": "alicante", "vessel": "Alicante", "last": "Equinor", "last2nd": "Repsol", "last3rd": "KMG", "lastEquinor": "17.08.2026", "twoYearsValidity": "17.08.2027", "circleK": ""}, {"id": "almeria", "vessel": "Almeria", "last": "Q8", "last2nd": "Maxcom", "last3rd": "Equinor", "lastEquinor": "6.11.2025", "twoYearsValidity": "N/A", "circleK": ""}, {"id": "amsterdam", "vessel": "Amsterdam", "last": "Maxcom Chemical", "last2nd": "Shell Chemical", "last3rd": "Petrovietnam", "lastEquinor": "N/A", "twoYearsValidity": "N/A", "circleK": "N/A"}, {"id": "antao", "vessel": "Antao", "last": "IPLOM", "last2nd": "NA", "last3rd": "NA", "lastEquinor": "N/A", "twoYearsValidity": "N/A", "circleK": ""}, {"id": "antibes", "vessel": "Antibes", "last": "Alma", "last2nd": "Equinor", "last3rd": "BASF", "lastEquinor": "1.07.2026", "twoYearsValidity": "N/A", "circleK": ""}, {"id": "araceli", "vessel": "Araceli", "last": "IPLOM", "last2nd": "Maxcom", "last3rd": "Equinor", "lastEquinor": "12.06.2026", "twoYearsValidity": "N/A", "circleK": "17.10.2026"}, {"id": "arki", "vessel": "Arki", "last": "Iplom", "last2nd": "Equinor", "last3rd": "Maxcom", "lastEquinor": "16.04.2026", "twoYearsValidity": "N/A", "circleK": ""}, {"id": "artemida", "vessel": "Artemida", "last": "Adnoc", "last2nd": "Adnoc", "last3rd": "KMG", "lastEquinor": "N/A", "twoYearsValidity": "N/A", "circleK": "N/A"}, {"id": "augusta", "vessel": "Augusta", "last": "VIVA Aust", "last2nd": "Q8", "last3rd": "Equinor", "lastEquinor": "16.05.2026", "twoYearsValidity": "16.05.2027", "circleK": ""}];
+    const AUDIT_FIELDS = [
+      { key: "sire", label: "SIRE", isDate: true }, { key: "lastDone", label: "Last Done (SIRE)", isDate: false }, { key: "nextProposal", label: "Next Proposal (SIRE)", isDate: false },
+      { key: "cdi", label: "CDI", isDate: true }, { key: "navAudit", label: "Nav Audit", isDate: true }, { key: "mooringAudit", label: "Mooring Audit", isDate: true },
+      { key: "cargoAudit", label: "Cargo Audit", isDate: true }, { key: "sireMarineInsp", label: "SIRE Based Marine Insp", isDate: true, inspectorKey: "sireMarineBy" },
+      { key: "sixM", label: "6 M", isDate: false, computed: true }, { key: "sireTechInsp", label: "SIRE Based Technical", isDate: true, inspectorKey: "sireTechBy" },
+      { key: "techEngAudit", label: "Technical Eng. Audit", isDate: true }, { key: "pscParisMou", label: "PSC (Paris MoU)", isDate: true }, { key: "uscg", label: "USCG", isDate: true },
+      { key: "fsc", label: "FSC (Flag State)", isDate: true }, { key: "internalAudit", label: "Internal AUDIT", isDate: true }, { key: "extIsmAudit", label: "Ext. ISM AUDIT", isDate: true }
+    ];
+    let state = { activeTab: "matrix", vessels: [], sire3: [], thresholds: structuredClone(DEFAULT_THRESHOLDS), globalHistory: [] };
+
+    let _startupAlertShownForSession = false;
+    function collectAlertItems() {
+      const items = [];
+      state.vessels.forEach(v => {
+        const s3 = state.sire3.find(x => x.vessel.toLowerCase() === v.vessel.toLowerCase()) || {};
+        AUDIT_FIELDS.filter(f => f.isDate).forEach(f => {
+          const st = getDateStatus(v[f.key]);
+          if (["OVERDUE", "URGENT", "WARN"].includes(st.code)) {
+            items.push({ id: v.id, vessel: v.vessel, audit: f.label, company: s3.last || v.lastDone || "—", st });
+          }
+        });
+      });
+      const ord = { OVERDUE: 0, URGENT: 1, WARN: 2 };
+      items.sort((a, b) => (ord[a.st.code] ?? 9) - (ord[b.st.code] ?? 9) || (a.st.days - b.st.days));
+      return items;
+    }
+    function dismissStartupAlert() {
+      const el = document.getElementById("startupAlertToast");
+      if (el) el.classList.remove("show");
+    }
+    function showStartupAlertIfNeeded(forceShow = false) {
+      if (!forceShow && _startupAlertShownForSession) return;
+      const items = collectAlertItems();
+      const el = document.getElementById("startupAlertToast");
+      if (!el) return;
+      if (!items.length) { el.classList.remove("show"); return; }
+      const overdueCount = items.filter(x => x.st.code === "OVERDUE").length;
+      const urgentCount = items.filter(x => x.st.code === "URGENT").length;
+      const warnCount = items.filter(x => x.st.code === "WARN").length;
+      document.getElementById("startupAlertTitle").textContent = `⚠️ ${items.length} Uyarı (${overdueCount} Gecikmiş, ${urgentCount} Acil, ${warnCount} Uyarı)`;
+      document.getElementById("startupAlertBody").innerHTML = items.slice(0, 8).map(it =>
+        `<div class="alert-toast-item"><div><strong>${it.vessel}</strong> • ${it.audit}<div style="font-size:0.71rem;color:var(--text-muted);">${it.st.label}</div></div><button class="btn btn-outline btn-sm" onclick="openEditVesselModal('${it.id}');dismissStartupAlert();">Aç</button></div>`
+      ).join("") + (items.length > 8 ? `<div style="font-size:0.72rem;color:var(--text-muted);padding-top:6px;">+${items.length - 8} kayıt daha var.</div>` : "");
+      el.classList.add("show");
+      _startupAlertShownForSession = true;
+    }
+
+    function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove("show"), 2600); }
+    function loadData() {
+      try {
+        state.vessels = JSON.parse(localStorage.getItem(STORAGE_KEY_VESSELS) || "null") || structuredClone(DEFAULT_VESSELS);
+        state.sire3 = JSON.parse(localStorage.getItem(STORAGE_KEY_SIRE3) || localStorage.getItem("armona_fleet_sire3_v1") || "null") || structuredClone(DEFAULT_SIRE3);
+        state.thresholds = { ...DEFAULT_THRESHOLDS, ...JSON.parse(localStorage.getItem(STORAGE_KEY_THRESHOLDS) || "{}") };
+        state.globalHistory = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]");
+      } catch { state.vessels = structuredClone(DEFAULT_VESSELS); state.sire3 = structuredClone(DEFAULT_SIRE3); }
+    }
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY_VESSELS, JSON.stringify(state.vessels));
+      localStorage.setItem(STORAGE_KEY_SIRE3, JSON.stringify(state.sire3));
+      localStorage.setItem(STORAGE_KEY_THRESHOLDS, JSON.stringify(state.thresholds));
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(state.globalHistory.slice(0, 300)));
+      renderAll();
+    }
+    function addHistoryEntry(vessel, action, details) {
+      const entry = { id: Date.now() + "-" + Math.random().toString(36).slice(2,6), time: new Date().toLocaleString("tr-TR"), vessel, action, details };
+      state.globalHistory.unshift(entry);
+      const v = state.vessels.find(x => x.vessel.toLowerCase() === vessel.toLowerCase());
+      if (v) { v.history = v.history || []; v.history.unshift(entry); v.history = v.history.slice(0, 50); }
+    }
+    function resetDemoData() { state.vessels = structuredClone(DEFAULT_VESSELS); state.sire3 = structuredClone(DEFAULT_SIRE3); state.globalHistory = []; saveData(); showToast("Veriler sıfırlandı."); }
+    function parseDateStr(str) {
+      if (!str) return null; const c = String(str).trim();
+      if (!c || ["N/A","NA","30.12.1900"].includes(c.toUpperCase())) return null;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(c)) { const [y,m,d] = c.split("-").map(Number); return new Date(Date.UTC(y,m-1,d)); }
+      const p = c.split("."); if (p.length === 3) { const d=+p[0], m=+p[1], y=+p[2]; if (y>1950) return new Date(Date.UTC(y,m-1,d)); }
+      return null;
+    }
+    function formatDisplayDate(str) { const dt = parseDateStr(str); if (!dt) return str && str.trim() ? str.trim() : "—"; return `${String(dt.getUTCDate()).padStart(2,"0")}.${String(dt.getUTCMonth()+1).padStart(2,"0")}.${dt.getUTCFullYear()}`; }
+    function toInputDateValue(str) { const dt = parseDateStr(str); return dt ? `${dt.getUTCFullYear()}-${String(dt.getUTCMonth()+1).padStart(2,"0")}-${String(dt.getUTCDate()).padStart(2,"0")}` : ""; }
+    function fromInputDateValue(val) { if (!val) return ""; const [y,m,d] = val.split("-"); return `${d}.${m}.${y}`; }
+    function getRefDate() { const val = document.getElementById("refDateInput").value; if (!val) return new Date(); const [y,m,d] = val.split("-").map(Number); return new Date(Date.UTC(y,m-1,d)); }
+    function getSixMonthStatus(v) {
+      const dm = parseDateStr(v.sireMarineInsp), dt = parseDateStr(v.sireTechInsp);
+      if (!dm || !dt) return { label: "—", css: "st-na", short: "" };
+      const diff = Math.abs(Math.round((dm.getTime() - dt.getTime()) / 86400000));
+      const limit = Number(state.thresholds.sixMonthDays || 183);
+      return diff <= limit ? { label: `Var (${diff}g)`, css: "st-ok", short: "Var" } : { label: `Yok (${diff}g)`, css: "st-overdue", short: "Yok" };
+    }
+    function getDateStatus(str) {
+      if (!str || !String(str).trim()) return { code: "NA", label: "Yok", css: "st-na", days: null };
+      const c = String(str).trim();
+      if (["N/A","NA","30.12.1900"].includes(c.toUpperCase())) return { code: "NA", label: c, css: "st-na", days: null };
+      const dt = parseDateStr(c); if (!dt) return { code: "NA", label: c, css: "st-na", days: null };
+      const diff = Math.round((dt.getTime() - getRefDate().getTime()) / 86400000);
+      const u = Number(state.thresholds.urgentDays || 30), w = Number(state.thresholds.warnDays || 90);
+      if (diff < 0) return { code: "OVERDUE", label: `${formatDisplayDate(c)} (${Math.abs(diff)}g geçti)`, css: "st-overdue", days: diff };
+      if (diff <= u) return { code: "URGENT", label: `${formatDisplayDate(c)} (${diff}g)`, css: "st-urgent", days: diff };
+      if (diff <= w) return { code: "WARN", label: `${formatDisplayDate(c)} (${diff}g)`, css: "st-warn", days: diff };
+      return { code: "OK", label: `${formatDisplayDate(c)} (${diff}g)`, css: "st-ok", days: diff };
+    }
+    function renderLegend() {
+      const u = state.thresholds.urgentDays || 30, w = state.thresholds.warnDays || 90, m = state.thresholds.sixMonthDays || 183;
+      document.getElementById("legendBar").innerHTML = `<span><strong>Eşikler:</strong></span><span class="badge st-overdue">Gecikmiş</span><span class="badge st-urgent">≤ ${u}g</span><span class="badge st-warn">≤ ${w}g</span><span class="badge st-ok">&gt; ${w}g / 6M Var</span><span>• 6M: Marine & Technical arası ≤ ${m}g ise <strong>Var</strong>, geçtiyse <strong>Yok</strong>.</span>`;
+    }
+    function getFilteredVessels() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const st = document.getElementById("statusFilter").value;
+      return state.vessels.filter(v => {
+        const s3 = state.sire3.find(x => x.vessel.toLowerCase() === v.vessel.toLowerCase()) || {};
+        const hay = [v.vessel,v.lastDone,v.nextProposal,v.sireMarineBy,v.sireTechBy,v.notes,s3.last,s3.last2nd,s3.last3rd].join(" ").toLowerCase();
+        if (q && !hay.includes(q)) return false;
+        if (st !== "ALL" && !AUDIT_FIELDS.filter(f=>f.isDate).some(f => getDateStatus(v[f.key]).code === st)) return false;
+        return true;
+      });
+    }
+    function renderKPIs() {
+      let overdue=0, urgent=0, warn=0, ok=0, varCount=0;
+      state.vessels.forEach(v => {
+        if (getSixMonthStatus(v).short === "Var") varCount++;
+        AUDIT_FIELDS.filter(f=>f.isDate).forEach(f => {
+          const c = getDateStatus(v[f.key]).code;
+          if (c==="OVERDUE") overdue++; else if (c==="URGENT") urgent++; else if (c==="WARN") warn++; else if (c==="OK") ok++;
+        });
+      });
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi-card amber"><div class="kpi-label">Filo Gemisi</div><div class="kpi-value">${state.vessels.length}</div><div class="kpi-note">6M Var: ${varCount} / ${state.vessels.length}</div></div>
+        <div class="kpi-card red"><div class="kpi-label">Gecikmiş</div><div class="kpi-value">${overdue}</div><div class="kpi-note">Geçmiş denetim</div></div>
+        <div class="kpi-card orange"><div class="kpi-label">≤ ${state.thresholds.urgentDays} Gün</div><div class="kpi-value">${urgent}</div><div class="kpi-note">Acil eşik</div></div>
+        <div class="kpi-card yellow"><div class="kpi-label">≤ ${state.thresholds.warnDays} Gün</div><div class="kpi-value">${warn}</div><div class="kpi-note">Uyarı eşiği</div></div>
+        <div class="kpi-card green"><div class="kpi-label">Geçerli</div><div class="kpi-value">${ok}</div><div class="kpi-note">Eşik üstü</div></div>`;
+    }
+    function renderMatrixTab(vessels) {
+      const headers = AUDIT_FIELDS.map(f => `<th>${f.label}</th>`).join("");
+      const rows = vessels.map(v => {
+        const s3 = state.sire3.find(x => x.vessel.toLowerCase() === v.vessel.toLowerCase()) || {};
+        const cells = AUDIT_FIELDS.map(f => {
+          if (f.computed) { const m = getSixMonthStatus(v); return `<td class="cell-clickable" onclick="openEditVesselModal('${v.id}')"><span class="badge ${m.css}">${m.label}</span></td>`; }
+          if (!f.isDate) return `<td class="cell-clickable" onclick="openEditVesselModal('${v.id}')"><span class="company-chip ${f.key==="lastDone"?"amber":""}">${v[f.key]||"—"}</span></td>`;
+          const st = getDateStatus(v[f.key]);
+          const insp = f.inspectorKey && v[f.inspectorKey] ? `<span class="sub-inspector">👤 ${v[f.inspectorKey]}</span>` : "";
+          return `<td class="cell-clickable" onclick="openEditVesselModal('${v.id}')"><span class="badge ${st.css}">${st.label}</span>${insp}</td>`;
+        }).join("");
+        return `<tr><td class="sticky-col"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><span>${v.vessel}</span><button class="btn btn-outline btn-sm" onclick="openEditVesselModal('${v.id}')">Düzenle</button></div></td><td><span class="company-chip amber">${s3.last||v.lastDone||"—"}</span></td>${cells}</tr>`;
+      }).join("");
+      return `<div class="table-wrap"><table><thead><tr><th class="sticky-col">Gemi</th><th>Son SIRE Şirketi</th>${headers}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+    function renderSire3Tab(vessels) {
+      const rows = vessels.map(v => {
+        const s3 = state.sire3.find(x => x.vessel.toLowerCase() === v.vessel.toLowerCase()) || {};
+        return `<tr><td class="sticky-col">${v.vessel}</td><td class="cell-clickable" onclick="openEditSire3Modal('${v.vessel}')"><span class="company-chip amber">${s3.last||"—"}</span></td><td class="cell-clickable" onclick="openEditSire3Modal('${v.vessel}')">${s3.last2nd||"—"}</td><td class="cell-clickable" onclick="openEditSire3Modal('${v.vessel}')">${s3.last3rd||"—"}</td><td class="cell-clickable" onclick="openEditSire3Modal('${v.vessel}')">${formatDisplayDate(s3.lastEquinor)}</td><td class="cell-clickable" onclick="openEditSire3Modal('${v.vessel}')">${formatDisplayDate(s3.twoYearsValidity)}</td><td class="cell-clickable" onclick="openEditSire3Modal('${v.vessel}')">${s3.circleK||"—"}</td><td><button class="btn btn-outline btn-sm" onclick="openEditSire3Modal('${v.vessel}')">Düzenle</button></td></tr>`;
+      }).join("");
+      return `<div class="table-wrap"><table><thead><tr><th class="sticky-col">Gemi</th><th>Last</th><th>Last 2nd</th><th>Last 3rd</th><th>Last Equinor</th><th>2Y Validity</th><th>Circle K</th><th>İşlem</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+    function renderCardsTab(vessels) {
+      return `<div class="cards-grid">${vessels.map(v => {
+        const m = getSixMonthStatus(v);
+        const rows = AUDIT_FIELDS.map(f => f.computed ? `<div class="card-row"><span>6M</span><span class="badge ${m.css}">${m.label}</span></div>` : f.isDate ? `<div class="card-row"><span>${f.label}</span><span class="badge ${getDateStatus(v[f.key]).css}">${getDateStatus(v[f.key]).label}</span></div>` : `<div class="card-row"><span>${f.label}</span><span class="company-chip">${v[f.key]||"—"}</span></div>`).join("");
+        return `<div class="vessel-card"><div class="vessel-card-head"><div><div class="vessel-name">${v.vessel}</div><div style="font-size:0.74rem;color:var(--text-muted);">6M: <strong>${m.label}</strong></div></div><button class="btn btn-navy btn-sm" onclick="openEditVesselModal('${v.id}')">Düzenle</button></div>${rows}</div>`;
+      }).join("")}</div>`;
+    }
+    function renderAlertsTab(vessels) {
+      const items = [];
+      vessels.forEach(v => {
+        const s3 = state.sire3.find(x => x.vessel.toLowerCase() === v.vessel.toLowerCase()) || {};
+        AUDIT_FIELDS.filter(f=>f.isDate).forEach(f => { const st = getDateStatus(v[f.key]); if (["OVERDUE","URGENT","WARN"].includes(st.code)) items.push({ id: v.id, vessel: v.vessel, audit: f.label, company: s3.last||v.lastDone||"—", st }); });
+      });
+      const ord = { OVERDUE:0, URGENT:1, WARN:2 };
+      items.sort((a,b) => (ord[a.st.code]??9)-(ord[b.st.code]??9) || (a.st.days-b.st.days));
+      const rows = items.map(it => `<tr><td><strong>${it.vessel}</strong></td><td>${it.audit}</td><td><span class="company-chip amber">${it.company}</span></td><td><span class="badge ${it.st.css}">${it.st.label}</span></td><td><button class="btn btn-outline btn-sm" onclick="openEditVesselModal('${it.id}')">Güncelle</button></td></tr>`).join("");
+      return `<div class="table-wrap"><table><thead><tr><th>Gemi</th><th>Denetim</th><th>Son SIRE</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>${rows || `<tr><td colspan="5" style="text-align:center;padding:24px;">Uyarı yok.</td></tr>`}</tbody></table></div>`;
+    }
+    function renderHistoryTab() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const list = state.globalHistory.filter(h => !q || `${h.vessel} ${h.action} ${h.details}`.toLowerCase().includes(q));
+      if (!list.length) return `<div class="table-wrap" style="padding:24px;text-align:center;color:var(--text-muted);">Henüz geçmiş kayıt yok.</div>`;
+      return `<div class="table-wrap" style="padding:14px;">${list.map(h => `<div class="history-item"><div class="history-meta">${h.time} • <strong>${h.vessel}</strong> • ${h.action}</div><div style="margin-top:4px;">${h.details}</div></div>`).join("")}</div>`;
+    }
+    function renderAll() {
+      renderLegend(); renderKPIs(); const vessels = getFilteredVessels(); const target = document.getElementById("tabContent");
+      if (state.activeTab==="matrix") target.innerHTML = renderMatrixTab(vessels);
+      else if (state.activeTab==="sire3") target.innerHTML = renderSire3Tab(vessels);
+      else if (state.activeTab==="cards") target.innerHTML = renderCardsTab(vessels);
+      else if (state.activeTab==="alerts") target.innerHTML = renderAlertsTab(vessels);
+      else target.innerHTML = renderHistoryTab();
+    }
+    function switchTab(t) { state.activeTab = t; document.querySelectorAll("#desktopTabs .tab-btn, #mobileNav button").forEach(b => b.classList.toggle("active", b.dataset.tab === t)); renderAll(); }
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function openThresholdModal() {
+      document.getElementById("modalTitle").textContent = "Otomatik Uyarı Eşikleri & 6M";
+      document.getElementById("modalBody").innerHTML = `<div class="form-grid"><div class="field"><label>Acil Eşik (Gün)</label><input type="number" id="th_u" class="input" value="${state.thresholds.urgentDays}" /></div><div class="field"><label>Uyarı Eşiği (Gün)</label><input type="number" id="th_w" class="input" value="${state.thresholds.warnDays}" /></div><div class="field"><label>6M Sınırı (Gün)</label><input type="number" id="th_m" class="input" value="${state.thresholds.sixMonthDays}" /></div></div>`;
+      document.getElementById("modalFoot").innerHTML = `<button class="btn btn-outline" onclick="closeModal('editModal')">İptal</button><button class="btn btn-amber" onclick="saveThresholds()">Kaydet</button>`;
+      openModal("editModal");
+    }
+    function saveThresholds() {
+      state.thresholds.urgentDays = Math.max(1, Number(document.getElementById("th_u").value||30));
+      state.thresholds.warnDays = Math.max(state.thresholds.urgentDays, Number(document.getElementById("th_w").value||90));
+      state.thresholds.sixMonthDays = Math.max(30, Number(document.getElementById("th_m").value||183));
+      saveData(); closeModal("editModal"); showToast("Eşikler kaydedildi.");
+    }
+    function openAddVesselModal() {
+      document.getElementById("modalTitle").textContent = "Yeni Gemi Ekle";
+      document.getElementById("modalBody").innerHTML = `<div class="form-grid"><div class="field"><label>Gemi Adı</label><input type="text" id="f_vessel" class="input" /></div><div class="field"><label>SIRE</label><input type="date" id="f_sire" class="input" /></div><div class="field"><label>Last Done</label><input type="text" id="f_lastDone" class="input" /></div><div class="field"><label>Next Proposal</label><input type="text" id="f_nextProposal" class="input" /></div></div>`;
+      document.getElementById("modalFoot").innerHTML = `<button class="btn btn-outline" onclick="closeModal('editModal')">İptal</button><button class="btn btn-amber" onclick="saveNewVessel()">Kaydet</button>`;
+      openModal("editModal");
+    }
+    function saveNewVessel() {
+      const name = (document.getElementById("f_vessel").value||"").trim(); if (!name) return showToast("Gemi adı gerekli.");
+      state.vessels.push({ id: name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+Date.now().toString().slice(-4), vessel: name, sire: fromInputDateValue(document.getElementById("f_sire").value), lastDone: document.getElementById("f_lastDone").value.trim(), nextProposal: document.getElementById("f_nextProposal").value.trim(), cdi:"", navAudit:"", mooringAudit:"", cargoAudit:"", sireMarineInsp:"", sireMarineBy:"", sixM:"", sireTechInsp:"", sireTechBy:"", techEngAudit:"", pscParisMou:"", uscg:"", fsc:"", internalAudit:"", extIsmAudit:"", notes:"", history:[] });
+      addHistoryEntry(name, "Yeni Gemi", "Filoya eklendi."); saveData(); closeModal("editModal"); showToast(`${name} eklendi.`);
+    }
+    function openEditVesselModal(id) {
+      const v = state.vessels.find(x => x.id === id); if (!v) return;
+      document.getElementById("modalTitle").textContent = `${v.vessel} — Düzenle & Geçmiş`;
+      const fields = AUDIT_FIELDS.filter(f=>!f.computed).map(f => f.isDate ? `<div class="field"><label>${f.label} (${v[f.key]||"Boş"})</label><input type="date" id="edit_${f.key}" class="input" value="${toInputDateValue(v[f.key])}" /></div>` : `<div class="field"><label>${f.label}</label><input type="text" id="edit_${f.key}" class="input" value="${(v[f.key]||"").replace(/"/g,"&quot;")}" /></div>`).join("");
+      const hist = (v.history||[]).slice(0,6).map(h => `<div class="history-item"><div class="history-meta">${h.time} • ${h.action}</div><div>${h.details}</div></div>`).join("") || `<div style="font-size:0.8rem;color:var(--text-muted);">Geçmiş kayıt yok.</div>`;
+      document.getElementById("modalBody").innerHTML = `<div class="form-grid">${fields}</div><div class="form-grid" style="margin-top:12px;"><div class="field"><label>Marine Insp. Yapacak Kurum/Kişi</label><input type="text" id="edit_sireMarineBy" class="input" value="${(v.sireMarineBy||"").replace(/"/g,"&quot;")}" /></div><div class="field"><label>Technical Insp. Yapacak Kurum/Kişi</label><input type="text" id="edit_sireTechBy" class="input" value="${(v.sireTechBy||"").replace(/"/g,"&quot;")}" /></div></div><div class="field" style="margin-top:12px;"><label>Notlar</label><textarea id="edit_notes" class="textarea">${v.notes||""}</textarea></div><div style="margin-top:14px;"><strong style="font-size:0.82rem;">Gemi Geçmişi</strong><div style="margin-top:6px;">${hist}</div></div>`;
+      document.getElementById("modalFoot").innerHTML = `<button class="btn btn-danger-soft" onclick="closeModal('editModal');openDeleteModal('${v.id}')">Sil</button><div style="display:flex;gap:8px;"><button class="btn btn-outline" onclick="closeModal('editModal')">İptal</button><button class="btn btn-amber" onclick="saveVesselEdit('${v.id}')">Kaydet</button></div>`;
+      openModal("editModal");
+    }
+    function saveVesselEdit(id) {
+      const v = state.vessels.find(x => x.id === id); if (!v) return;
+      const changes = [];
+      AUDIT_FIELDS.filter(f=>!f.computed).forEach(f => {
+        const el = document.getElementById(`edit_${f.key}`); if (!el) return;
+        const oldV = v[f.key]||"", newV = f.isDate ? (el.value ? fromInputDateValue(el.value) : oldV) : el.value.trim();
+        if (newV !== oldV) { v[f.key] = newV; changes.push(`${f.label}: "${oldV||"—"}" → "${newV||"—"}"`); }
+      });
+      const mBy = document.getElementById("edit_sireMarineBy").value.trim(), tBy = document.getElementById("edit_sireTechBy").value.trim();
+      if (mBy !== (v.sireMarineBy||"")) { v.sireMarineBy = mBy; changes.push(`Marine Denetçi: "${mBy||"—"}"`); }
+      if (tBy !== (v.sireTechBy||"")) { v.sireTechBy = tBy; changes.push(`Tech Denetçi: "${tBy||"—"}"`); }
+      v.notes = document.getElementById("edit_notes").value.trim();
+      v.sixM = getSixMonthStatus(v).short;
+      if (changes.length) addHistoryEntry(v.vessel, "Güncelleme", changes.join(" | "));
+      saveData(); closeModal("editModal"); showToast(`${v.vessel} kaydedildi.`);
+    }
+    function openEditSire3Modal(vessel) {
+      const s3 = state.sire3.find(x => x.vessel.toLowerCase() === vessel.toLowerCase()); if (!s3) return;
+      document.getElementById("modalTitle").textContent = `${s3.vessel} — Son 3 SIRE`;
+      document.getElementById("modalBody").innerHTML = `<div class="form-grid"><div class="field"><label>Last</label><input type="text" id="s3_last" class="input" value="${s3.last||""}" /></div><div class="field"><label>Last 2nd</label><input type="text" id="s3_2" class="input" value="${s3.last2nd||""}" /></div><div class="field"><label>Last 3rd</label><input type="text" id="s3_3" class="input" value="${s3.last3rd||""}" /></div><div class="field"><label>Last Equinor</label><input type="text" id="s3_eq" class="input" value="${s3.lastEquinor||""}" /></div><div class="field"><label>2Y Validity</label><input type="text" id="s3_2y" class="input" value="${s3.twoYearsValidity||""}" /></div><div class="field"><label>Circle K</label><input type="text" id="s3_ck" class="input" value="${s3.circleK||""}" /></div></div>`;
+      document.getElementById("modalFoot").innerHTML = `<button class="btn btn-outline" onclick="closeModal('editModal')">İptal</button><button class="btn btn-amber" onclick="saveSire3Edit('${vessel.replace(/'/g,"\\'")}')">Kaydet</button>`;
+      openModal("editModal");
+    }
+    function saveSire3Edit(vessel) {
+      const s3 = state.sire3.find(x => x.vessel.toLowerCase() === vessel.toLowerCase()); if (!s3) return;
+      s3.last = document.getElementById("s3_last").value.trim(); s3.last2nd = document.getElementById("s3_2").value.trim(); s3.last3rd = document.getElementById("s3_3").value.trim();
+      s3.lastEquinor = document.getElementById("s3_eq").value.trim(); s3.twoYearsValidity = document.getElementById("s3_2y").value.trim(); s3.circleK = document.getElementById("s3_ck").value.trim();
+      addHistoryEntry(vessel, "Son 3 SIRE", `Last: ${s3.last||"—"}, 2nd: ${s3.last2nd||"—"}, 3rd: ${s3.last3rd||"—"}`);
+      saveData(); closeModal("editModal"); showToast("Son 3 SIRE güncellendi.");
+    }
+    function openDeleteModal(id) {
+      const v = state.vessels.find(x => x.id === id); if (!v) return;
+      document.getElementById("deleteConfirmText").innerHTML = `<strong>${v.vessel}</strong> silinsin mi?`;
+      document.getElementById("confirmDeleteBtn").onclick = () => { state.vessels = state.vessels.filter(x => x.id !== id); addHistoryEntry(v.vessel, "Silme", "Kayıt silindi."); saveData(); closeModal("deleteModal"); showToast("Silindi."); };
+      openModal("deleteModal");
+    }
+    function openPwaModal() { openModal("pwaModal"); }
+    function exportPDF() { document.getElementById("printMeta").textContent = `Referans: ${document.getElementById("refDateInput").value} • ${new Date().toLocaleString("tr-TR")}`; window.print(); }
+    function exportCSV() {
+      const lines = [["Vessel","SIRE","Last Done","Next Proposal","CDI","Nav audit","Mooring audit","Cargo Audit","Sire Based Marine Insp","Marine By","6 M","SIRE Based Technical","Tech By","Technical Eng. Audit","PSC (Paris Mou)","USCG","FSC","Internal AUDIT","Ext. ISM AUDIT"].join(";")];
+      state.vessels.forEach(v => lines.push([v.vessel,v.sire,v.lastDone,v.nextProposal,v.cdi,v.navAudit,v.mooringAudit,v.cargoAudit,v.sireMarineInsp,v.sireMarineBy||"",getSixMonthStatus(v).short,v.sireTechInsp,v.sireTechBy||"",v.techEngAudit,v.pscParisMou,v.uscg,v.fsc,v.internalAudit,v.extIsmAudit].map(x=>`"${String(x||"").replace(/"/g,'""')}"`).join(";")));
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8;"})); a.download = "Armona_Fleet_Schedule.csv"; a.click();
+    }
+    function handleCsvImport(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        const lines = (ev.target.result||"").split(/\r?\n/).filter(l=>l.trim()); if (lines.length<2) return;
+        const sep = lines[0].includes(";") ? ";" : ",", parsed = [];
+        for (let i=1;i<lines.length;i++) {
+          const c = lines[i].split(sep).map(x=>x.replace(/^"|"$/g,"").trim()); if (!c[0] || c[0].toUpperCase().startsWith("LAST 3 SIRE")) break;
+          parsed.push({ id: c[0].toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+i, vessel:c[0], sire:c[1]||"", lastDone:c[2]||"", nextProposal:c[3]||"", cdi:c[4]||"", navAudit:c[5]||"", mooringAudit:c[6]||"", cargoAudit:c[7]||"", sireMarineInsp:c[8]||"", sireMarineBy:"", sixM:c[9]||"", sireTechInsp:c[10]||"", sireTechBy:"", techEngAudit:c[11]||"", pscParisMou:c[12]||"", uscg:c[13]||"", fsc:c[14]||"", internalAudit:c[15]||"", extIsmAudit:c[16]||"", notes:"", history:[] });
+        }
+        if (parsed.length) { state.vessels = parsed; addHistoryEntry("FİLO","CSV İçe Aktarım",`${parsed.length} gemi yüklendi.`); saveData(); showToast("CSV yüklendi."); }
+      };
+      r.readAsText(file,"utf-8"); e.target.value = "";
+    }
+    if ("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+    loadData(); renderAll(); showStartupAlertIfNeeded(false);
+  </script>
+</body>
+</html>
