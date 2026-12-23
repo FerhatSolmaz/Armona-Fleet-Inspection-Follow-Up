@@ -598,6 +598,102 @@
     }
     if ("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
     loadData(); renderAll(); if (sessionStorage.getItem(SESSION_AUTH_KEY) === "1") { unlockApp(); }
+    (function () {
+  const SHEETS_URL = "https://script.google.com/macros/s/AKfycbznh50QzzFjJ8mfCTqxMJX2ZP50fIm4rkD37c4kWw9TrMU2C0SnV3bvNRT7wWM8-KjF/exec";
+  const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  function findVesselKey() {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      try {
+        const v = JSON.parse(localStorage.getItem(k));
+        if (Array.isArray(v) && v.length && typeof v[0] === "object" && ("vessel" in v[0] || "Vessel" in v[0] || "name" in v[0])) {
+          return k;
+        }
+      } catch {}
+    }
+    return typeof STORAGE_KEY_VESSELS !== "undefined" ? STORAGE_KEY_VESSELS : "armona_fleet_vessels_v4";
+  }
+
+  function mergeRow(existing, raw) {
+    const map = {};
+    Object.entries(raw || {}).forEach(([k, val]) => { map[norm(k)] = val == null ? "" : String(val).trim(); });
+
+    const pick = (...keys) => {
+      for (const k of keys) {
+        if (map[k] !== undefined && map[k] !== "") return map[k];
+      }
+      return undefined;
+    };
+
+    const next = { ...existing };
+    const sets = {
+      sire: pick("sire", "siredate"),
+      lastSireCompany: pick("lastsirecompany", "sonsiresirketi", "sirecompany", "company", "lastdone"),
+      nextProposal: pick("nextproposal", "nextproposalsire"),
+      cdi: pick("cdi"),
+      navAudit: pick("navaudit", "nav"),
+      mooringAudit: pick("mooringaudit", "mooring"),
+      cargoAudit: pick("cargoaudit", "cargo"),
+      sireMarine: pick("sirebasedmarineinsp", "siremarine", "marineinsp"),
+      marineBy: pick("marineby", "marinesup"),
+      sixM: pick("6m", "sixm"),
+      sireTech: pick("sirebasedtechnical", "siretech", "techinsp"),
+      techBy: pick("techby", "techsup"),
+      psc: pick("pscparismou", "psc"),
+      uscg: pick("uscg"),
+      fsc: pick("fsc"),
+      internalAudit: pick("internalaudit"),
+      extIsmAudit: pick("extismaudit")
+    };
+
+    Object.entries(sets).forEach(([prop, val]) => {
+      if (val !== undefined) next[prop] = val;
+    });
+    return next;
+  }
+
+  async function pullSheets() {
+    try {
+      const res = await fetch(`${SHEETS_URL}?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      const rows = Array.isArray(data) ? data : data.rows;
+      if (!Array.isArray(rows) || !rows.length) return;
+
+      const key = findVesselKey();
+      const current = JSON.parse(localStorage.getItem(key) || "[]");
+      if (!Array.isArray(current) || !current.length) return;
+
+      const byName = new Map();
+      rows.forEach((r) => {
+        const m = {};
+        Object.entries(r || {}).forEach(([k, v]) => { m[norm(k)] = v == null ? "" : String(v).trim(); });
+        const name = (m.vessel || m.gemi || m.ship || m.name || "").toLowerCase();
+        if (name) byName.set(name, r);
+      });
+
+      const merged = current.map((item) => {
+        const name = String(item.vessel || item.Vessel || item.gemi || item.name || "").toLowerCase();
+        return byName.has(name) ? mergeRow(item, byName.get(name)) : item;
+      });
+
+      localStorage.setItem(key, JSON.stringify(merged));
+      if (typeof renderAll === "function") renderAll();
+    } catch (e) {
+      console.warn("Sheets sync skipped:", e);
+    }
+  }
+
+  window.addEventListener("load", () => {
+    pullSheets();
+    setInterval(pullSheets, 5 * 60 * 1000);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") pullSheets();
+  });
+})();
   </script>
 </body>
 </html>
