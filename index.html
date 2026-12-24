@@ -124,14 +124,14 @@
     .print-header { display: none; }
 
     /* --- LOGIN / LOCK SCREEN --- */
-    .login-overlay {
-      position: fixed; inset: 0; z-index: 200;
-      background:
-        radial-gradient(circle at 82% 22%, rgba(240, 157, 33, 0.14), transparent 36%),
-        linear-gradient(155deg, rgba(6, 18, 32, 0.86) 0%, rgba(15, 41, 66, 0.80) 52%, rgba(9, 26, 43, 0.90) 100%),
-        url('./amsterdam-bg.jpg') center center / cover no-repeat;
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-      overflow: hidden;
+  .login-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background-color: #091A2B;
+  background-image:
+    radial-gradient(circle at 82% 22%, rgba(240, 157, 33, 0.16), transparent 36%),
+    linear-gradient(155deg, #061220 0%, #0F2942 52%, #091A2B 100%);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  overflow: hidden;
     }
     .login-overlay::before {
       content: "";
